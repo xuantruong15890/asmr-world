@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AccountCard } from '@/components/AccountCard';
 import { MasonryFeed } from '@/components/MasonryFeed';
 import { Banner, Body, Button, Card, Chip, Heading, Row } from '@/components/ui';
 import { INTERESTS } from '@/constants/interests';
@@ -107,6 +108,8 @@ export default function ProfileScreen() {
                 ))}
               </Row>
             </Card>
+
+            <AccountCard />
 
             {isModerator ? <Button label="🛡️ Safety check queue" variant="secondary" onPress={() => router.push('/moderation')} /> : null}
 

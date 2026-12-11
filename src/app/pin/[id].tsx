@@ -8,6 +8,7 @@ import { Banner, Body, Button, Card, Chip, Field, Heading, Loading, Row, Screen,
 import { REACTIONS } from '@/constants/interests';
 import { useAuth } from '@/lib/auth';
 import { friendlyError, withMedia, type Pin } from '@/lib/posts';
+import { fileReport, REPORT_REASONS, REPORT_THANKS } from '@/lib/safety';
 import { supabase } from '@/lib/supabase';
 import type { Enums, Tables } from '@/types/database';
 import { theme } from '@/theme';
@@ -15,14 +16,6 @@ import { theme } from '@/theme';
 const DIFFICULTY_LABEL = { easy: '⭐ Easy', medium: '⭐⭐ Medium', hard: '⭐⭐⭐ Hard' } as const;
 const MESS_LABEL = ['', '🧽 Tidy', '💦 A bit messy', '🌊 Very messy'];
 const REACTION_EMOJI: Record<Enums<'reaction_kind'>, string> = { heart: '💖', sparkle: '✨', made_it: '🎉' };
-const REPORT_REASONS: { value: Enums<'report_reason'>; label: string }[] = [
-  { value: 'unsafe', label: 'Unsafe' },
-  { value: 'mean_or_bullying', label: 'Mean or bullying' },
-  { value: 'personal_info', label: 'Shows personal info' },
-  { value: 'spam', label: 'Spam' },
-  { value: 'not_slime_or_asmr', label: 'Not slime / ASMR' },
-  { value: 'other', label: 'Something else' },
-];
 
 type CommentRow = Tables<'comments'> & { authorName?: string };
 
@@ -52,6 +45,7 @@ export default function PinDetailScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [panel, setPanel] = useState<'none' | 'save' | 'report'>('none');
+  const [reportingComment, setReportingComment] = useState<string | null>(null);
   const [commentText, setCommentText] = useState('');
   const [newBoard, setNewBoard] = useState('');
 
@@ -167,9 +161,12 @@ export default function PinDetailScreen() {
 
   const report = (reason: Enums<'report_reason'>) =>
     run(
-      () => supabase.from('reports').insert({ reporter_id: userId, target_type: 'post', target_id: pin.id, reason }),
-      'Thanks for telling us. A helper will look at it. 💕'
+      () => fileReport(userId, 'post', pin.id, reason),
+      REPORT_THANKS
     ).then(() => setPanel('none'));
+
+  const reportComment = (commentId: string, reason: Enums<'report_reason'>) =>
+    run(() => fileReport(userId, 'comment', commentId, reason), REPORT_THANKS).then(() => setReportingComment(null));
 
   const block = () =>
     run(() => supabase.from('blocks').insert({ blocker_id: userId, blocked_id: pin.author_id })).then(() =>
@@ -295,6 +292,21 @@ export default function PinDetailScreen() {
               <Text style={styles.commentAuthor}>@{c.authorName ?? 'someone'}</Text>
               <Body>{c.body}</Body>
               {c.status === 'pending' ? <Text style={styles.pending}>⏳ Waiting for safety check</Text> : null}
+              {c.author_id !== userId && c.status === 'approved' ? (
+                <Text
+                  accessibilityRole="button"
+                  style={styles.pending}
+                  onPress={() => setReportingComment(reportingComment === c.id ? null : c.id)}>
+                  🚩 Report
+                </Text>
+              ) : null}
+              {reportingComment === c.id ? (
+                <Row wrap>
+                  {REPORT_REASONS.map((r) => (
+                    <Chip key={r.value} label={r.label} onPress={() => reportComment(c.id, r.value)} />
+                  ))}
+                </Row>
+              ) : null}
             </View>
           ))}
           {interactive ? (

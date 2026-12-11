@@ -1,14 +1,14 @@
 import { Text } from 'react-native';
 
-import { Banner, Body, Button, Card, Heading, Screen, Title } from '@/components/ui';
+import { BuyPremium } from '@/components/BuyPremium';
+import { Banner, Body, Card, Heading, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { PREMIUM, premiumReminder } from '@/lib/premium';
 
 /**
  * Premium = watch saved boards offline. One payment, lasts 3 years, never
  * renews by itself. Purchase goes through the App Store / Google Play only
- * (kids: the parent approves with Ask to Buy / Family Link). The real
- * in-app purchase is not connected yet, so the button is a placeholder.
+ * (kids: the parent approves with Ask to Buy / Family Link). See BuyPremium.
  */
 export default function PremiumScreen() {
   const { isKid, isPremium, settings } = useAuth();
@@ -48,9 +48,9 @@ export default function PremiumScreen() {
         </Banner>
       ) : null}
 
-      <Button label={isKid ? 'Ask my grown-up' : `Get Premium · ${PREMIUM.priceLabel}`} onPress={() => {}} disabled />
+      <BuyPremium />
       <Body center soft>
-        Buying in the App Store and Google Play is coming soon.
+        Paid through {'the App Store or Google Play'}. Refunds are handled by Apple or Google.
       </Body>
     </Screen>
   );

@@ -35,6 +35,7 @@ Other commands:
    (paste the whole file, press **Run**, then do the next one):
    1. [`supabase/migrations/20261211000000_initial_schema.sql`](supabase/migrations/20261211000000_initial_schema.sql)
    2. [`supabase/migrations/20261212000000_mvp_features.sql`](supabase/migrations/20261212000000_mvp_features.sql)
+   3. [`supabase/migrations/20261213000000_safety_and_premium.sql`](supabase/migrations/20261213000000_safety_and_premium.sql)
 
    (Developers can instead use the Supabase CLI: `npx supabase link` then `npx supabase db push`.)
 5. Make yourself a moderator, so you can approve new pins: sign up in the app, then in Supabase open
@@ -48,12 +49,64 @@ Other commands:
 
 - **Email confirmation**: Supabase sends a confirmation link at sign-up by default. For quick testing you can turn it off in
   **Authentication → Sign In / Providers → Email → Confirm email**. Turn it back on before launch.
-- **Approving a kid account by hand**: the parent email step is not connected to a real email service yet. To unlock a test kid
-  account, open **Table Editor → account_settings**, find the row and set `parent_consent` to `approved`.
+- **Approving a kid account by hand**: until the parent email is set up (below), unlock a test kid
+  account in **Table Editor → account_settings**: find the row and set `parent_consent` to `approved`.
 - **Giving a test account Premium**: in **Table Editor → account_settings** set `premium_expires_at` to a date 3 years ahead.
 - Videos need a **development build** or Expo Go on a real phone; the web preview is only for a quick look.
 
 **Never** put the `secret` / `service_role` key in `.env` or in the app. Anything starting with `EXPO_PUBLIC_` ends up inside the app that users download. The `.env` file is ignored by git, so your keys are never committed.
+
+## Server functions (parent email, account deletion, Premium)
+
+Three small server programs live in `supabase/functions`. They run on Supabase, never in the app, because they use secret keys.
+
+| Function | What it does |
+| --- | --- |
+| `parent-consent` | Emails the grown-up of a kid account a private link. The link opens the app's `/grown-up` page, where they say yes, not yet, or delete the account. |
+| `delete-account` | Deletes the signed-in user's account, pins, videos, comments and boards (Me → My account → Delete my account). |
+| `verify-purchase` | Checks a Premium purchase with Apple or Google and adds 3 years of Premium. The app can never turn Premium on by itself. |
+
+Deploy them (developers, from the project folder):
+
+```bash
+npx supabase login
+npx supabase link
+npx supabase functions deploy parent-consent --no-verify-jwt
+npx supabase functions deploy delete-account --no-verify-jwt
+npx supabase functions deploy verify-purchase --no-verify-jwt
+```
+
+(`--no-verify-jwt` is needed with the new publishable keys; each function checks the login itself.)
+
+Then add the secrets with `npx supabase secrets set NAME=value`:
+
+| Secret | For | Where to get it |
+| --- | --- | --- |
+| `RESEND_API_KEY` | parent email | [resend.com](https://resend.com) account → API Keys (verify your email domain there) |
+| `CONSENT_EMAIL_FROM` | parent email | e.g. `ASMR World <grown-ups@your-domain.com>` |
+| `PARENT_PAGE_URL` | parent email | The web address of the app's `/grown-up` page, e.g. `https://your-domain.com/grown-up` (host the web build with `npx expo export --platform web` and EAS Hosting) |
+| `PREMIUM_PRODUCT_ID` | Premium | Same as `EXPO_PUBLIC_PREMIUM_PRODUCT_ID` (default `premium_3_years`) |
+| `APPLE_BUNDLE_ID` | Premium (iPhone) | Your app's bundle id |
+| `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_KEY_ID`, `APPLE_IAP_PRIVATE_KEY` | Premium (iPhone) | App Store Connect → Users and Access → Integrations → In-App Purchase: create a key, paste the `.p8` file contents |
+| `APPLE_ALLOW_SANDBOX` | Premium (iPhone) | `true` while testing with TestFlight / sandbox testers |
+| `GOOGLE_PACKAGE_NAME` | Premium (Android) | Your app's package name |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | Premium (Android) | A Google Cloud service account key (JSON) that you invite in Play Console → Users and permissions, with access to financial data / orders |
+
+### Set up Premium in the stores
+
+1. **App Store Connect**: create an in-app purchase of type **Non-Renewing Subscription** with the product id `premium_3_years`, price nearest to 1,000,000 VND.
+2. **Play Console**: create a **one-time product** with the same id and price.
+3. Premium needs a **development build** (`npx expo run:ios` / `run:android` or EAS Build), not Expo Go. Test with sandbox (Apple) and license testers (Google).
+
+Not built yet for Premium: refunds are not removed automatically (Apple / Google refund notifications), and offline video downloads.
+
+## Safety tools
+
+- **Report**: every pin and every comment from someone else has a Report button. One report per person per thing.
+- **Auto-hide**: when 3 different people report a pin or comment, it is hidden and goes back to the safety check queue.
+- **Edits are re-checked**: changing an approved pin's title, text, video, cover or tags sends it back to the queue.
+- **Moderators** see open reports at the top of the Safety check queue, with the reasons, and choose **Remove** or **Keep**.
+- **Block**: on any pin, "Report this pin" → Block the creator.
 
 ## Folder structure
 
@@ -66,6 +119,7 @@ src/
     pin/[id].tsx           Pin: video, ingredients, steps, reactions, save, comments, report/block
     board/[id].tsx         One board's pins, offline switch (Premium)
     premium.tsx            Premium page (1,000,000 VND once, 3 years)
+    grown-up.tsx           Page the grown-up opens from the consent email (no sign-in)
     moderation.tsx         Safety check queue (moderators only)
   components/              Shared UI: buttons, chips, masonry feed, pin card, offline screen
   constants/               Interest tiles, categories, reactions, name word lists, stickers
@@ -77,6 +131,7 @@ src/
   types/database.ts        TypeScript types for the database tables
 supabase/
   migrations/              Database tables and security rules (SQL)
+  functions/               Server functions: parent-consent, delete-account, verify-purchase
 ```
 
 ## Database at a glance
@@ -94,6 +149,8 @@ supabase/
 | `comment_presets` | The friendly phrases kids tap to comment |
 | `reports`, `blocks` | Safety |
 | `moderators` | Who can approve pins and comments |
+| `parent_consent_links` | Private consent links sent to grown-ups (server-only, hashed) |
+| `premium_purchases` | Checked store purchases (server-only) |
 
 Row level security is on for every table. Built-in safety rules:
 
@@ -110,8 +167,8 @@ The theme follows the v1 product spec: bubblegum pink `#FF8FB8`, lavender `#C8B6
 
 ## Not built yet
 
-- **Parent approval email**: kid accounts store the grown-up's email, but nothing emails the parent yet. This needs a consent
-  provider (for example k-ID or PRIVO) or a Supabase Edge Function with an email service. Until then, approve test kids by hand (see Testing tips).
-- **Buying Premium**: the Premium page is ready but the App Store / Google Play purchase is not connected (needs store accounts
-  and an in-app purchase library). Offline video downloads also come with that step.
-- **Following** creators, push notifications, automatic AI checks for teen posts, and account deletion.
+- **Stronger parent check**: the parent email link may not be enough in every country (see the launch plan). A consent provider
+  such as k-ID or PRIVO can replace the "send" step and call `record_parent_decision` from its own webhook.
+- **Vietnam phone verification** (Decree 147/2024) and Apple's Declared Age Range check, if needed for the launch countries.
+- **Offline video downloads** for Premium, and removing Premium automatically after a refund.
+- **Following** creators, push notifications, automatic AI checks for teen posts.

@@ -1,3 +1,6 @@
+/** Product id of Premium, the same in App Store Connect and Play Console. */
+export const PREMIUM_PRODUCT_ID = process.env.EXPO_PUBLIC_PREMIUM_PRODUCT_ID || 'premium_3_years';
+
 /** Premium plan from the spec: paid once, lasts 3 years, no auto-renew. */
 export const PREMIUM = {
   priceLabel: '1,000,000 VND',
