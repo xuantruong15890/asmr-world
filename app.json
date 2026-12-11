@@ -10,7 +10,7 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#FFF8F2",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "supportsTablet": false
     },
     "android": {
