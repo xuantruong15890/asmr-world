@@ -45,3 +45,8 @@ export const REACTIONS = [
 
 /** Longest video a pin can have, in seconds. */
 export const MAX_VIDEO_SECONDS = 90;
+
+/** Every video is shown in one portrait frame (3:4), filled edge to edge, in the feed, on the pin page and on Create. */
+export const VIDEO_FRAME_ASPECT = 3 / 4;
+/** Widest the video frame gets on big screens (desktop web), so it never turns into a wide box. */
+export const VIDEO_FRAME_MAX_WIDTH = 420;

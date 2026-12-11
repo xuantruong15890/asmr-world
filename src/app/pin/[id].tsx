@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Banner, Body, Button, Card, Chip, Field, Heading, Loading, Row, Screen, Title } from '@/components/ui';
-import { REACTIONS } from '@/constants/interests';
+import { REACTIONS, VIDEO_FRAME_ASPECT, VIDEO_FRAME_MAX_WIDTH } from '@/constants/interests';
 import { useAuth } from '@/lib/auth';
 import { friendlyError, withMedia, type Pin } from '@/lib/posts';
 import { fileReport, REPORT_REASONS, REPORT_THANKS } from '@/lib/safety';
@@ -26,7 +26,7 @@ function PinVideo({ uri }: { uri: string }) {
     p.loop = true;
     p.play();
   });
-  return <VideoView player={player} style={styles.video} contentFit="contain" nativeControls />;
+  return <VideoView player={player} style={styles.video} contentFit="cover" nativeControls />;
 }
 
 export default function PinDetailScreen() {
@@ -353,9 +353,11 @@ export default function PinDetailScreen() {
 
 const styles = StyleSheet.create({
   video: {
+    // One frame size for every video: 3:4 portrait, filled edge to edge (no purple bars).
     width: '100%',
-    aspectRatio: 9 / 16,
-    maxHeight: 560,
+    maxWidth: VIDEO_FRAME_MAX_WIDTH,
+    alignSelf: 'center',
+    aspectRatio: VIDEO_FRAME_ASPECT,
     borderRadius: theme.radii.card,
     backgroundColor: theme.colors.plum,
     overflow: 'hidden',
