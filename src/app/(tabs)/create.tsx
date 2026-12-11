@@ -76,10 +76,10 @@ export default function CreateScreen() {
     return (
       <Screen>
         <Text style={{ fontSize: 48, textAlign: 'center' }}>🎉</Text>
-        <Title center>Sent for a safety check!</Title>
+        <Title center>Your pin is live!</Title>
         <Body center soft>
-          A helper checks every new pin to keep Tingles safe. Others will see it once it&apos;s approved. You can
-          see it on your Me page now.
+          Everyone can see it now. If something looks wrong, others can report it and a helper will take a look. You
+          can find it on your Me page.
         </Body>
         <Button label="Make another" onPress={() => setDone(false)} />
         <Button label="Go to my page" variant="secondary" onPress={() => router.navigate('/profile')} />
@@ -317,7 +317,7 @@ export default function CreateScreen() {
 
       {error ? <Banner tone="error">{error}</Banner> : null}
       {!valid ? <Body soft>Add a video or photo, a title, 1+ ingredient and 1+ step to post.</Body> : null}
-      <Button label={busy ? 'Uploading…' : 'Post for safety check'} onPress={submit} disabled={!valid} loading={busy} />
+      <Button label={busy ? 'Uploading…' : 'Post'} onPress={submit} disabled={!valid} loading={busy} />
     </Screen>
   );
 }
