@@ -2,13 +2,14 @@ import { Redirect, router } from 'expo-router';
 
 import { Banner, Body, Button, Mochi, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { resetDraft } from '@/lib/signup';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
 export default function WelcomeScreen() {
   const { session, profile, isKid, settings } = useAuth();
 
   // Signed in but sign-up not finished: continue where they stopped.
-  if (session && !profile) return <Redirect href="/profile-name" />;
+  if (session && !profile) return <Redirect href="/about-you" />;
   if (session && profile) {
     if (isKid && settings?.parent_consent === 'pending') return <Redirect href="/parent-consent" />;
     return <Redirect href="/interests" />;
@@ -21,10 +22,19 @@ export default function WelcomeScreen() {
       <Body center soft>
         Share and discover slime, squishy and ASMR recipes with step-by-step videos. ✨
       </Body>
+      <Body center soft>
+        Joining takes 3 quick steps.
+      </Body>
       {!isSupabaseConfigured ? (
         <Banner tone="warn">Setup needed: the app is not connected to Supabase yet (see README).</Banner>
       ) : null}
-      <Button label="I'm new here" onPress={() => router.push('/age-gate')} />
+      <Button
+        label="I'm new here"
+        onPress={() => {
+          resetDraft();
+          router.push('/about-you');
+        }}
+      />
       <Button label="I have an account" variant="secondary" onPress={() => router.push('/sign-in')} />
     </Screen>
   );

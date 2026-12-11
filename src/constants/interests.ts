@@ -3,19 +3,22 @@
  * The slugs match the rows seeded into public.interests by the first migration.
  */
 export const INTERESTS = [
-  { slug: 'fluffy-slime', label: 'Fluffy slime' },
-  { slug: 'clear-slime', label: 'Clear slime' },
-  { slug: 'butter-slime', label: 'Butter slime' },
-  { slug: 'crunchy-slime', label: 'Crunchy slime' },
-  { slug: 'squishies', label: 'Squishies' },
-  { slug: 'paper-squishies', label: 'Paper squishies' },
-  { slug: 'asmr-sounds', label: 'ASMR sounds' },
-  { slug: 'satisfying-clips', label: 'Satisfying clips' },
-  { slug: 'glitter-and-charms', label: 'Glitter and charms' },
-  { slug: 'easy-for-beginners', label: 'Easy for beginners' },
+  { slug: 'fluffy-slime', label: 'Fluffy slime', emoji: '☁️' },
+  { slug: 'clear-slime', label: 'Clear slime', emoji: '💧' },
+  { slug: 'butter-slime', label: 'Butter slime', emoji: '🧈' },
+  { slug: 'crunchy-slime', label: 'Crunchy slime', emoji: '🍪' },
+  { slug: 'squishies', label: 'Squishies', emoji: '🍡' },
+  { slug: 'paper-squishies', label: 'Paper squishies', emoji: '📄' },
+  { slug: 'asmr-sounds', label: 'ASMR sounds', emoji: '🎧' },
+  { slug: 'satisfying-clips', label: 'Satisfying clips', emoji: '✨' },
+  { slug: 'glitter-and-charms', label: 'Glitter and charms', emoji: '💎' },
+  { slug: 'easy-for-beginners', label: 'Easy for beginners', emoji: '🌱' },
 ] as const;
 
 export const MIN_INTERESTS = 3;
+
+/** Already ticked on the sign-up interests screen, so most people just tap "Next". */
+export const SUGGESTED_INTERESTS = ['fluffy-slime', 'squishies', 'asmr-sounds'] as const;
 
 /** Feed tabs on Home (spec: "Home feed"). "Following" comes later, once follows exist. */
 export const FEED_TABS = [

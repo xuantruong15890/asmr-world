@@ -150,6 +150,24 @@ export function Row({ children, wrap, style }: { children: ReactNode; wrap?: boo
   return <View style={[styles.row, wrap && { flexWrap: 'wrap' }, style]}>{children}</View>;
 }
 
+/** "Step 2 of 3" dots at the top of the sign-up screens. */
+export function ProgressDots({ step, total }: { step: number; total: number }) {
+  return (
+    <View
+      style={styles.dots}
+      accessibilityRole="progressbar"
+      accessibilityLabel={`Step ${step} of ${total}`}
+      accessibilityValue={{ min: 1, max: total, now: step }}>
+      {Array.from({ length: total }, (_, i) => (
+        <View key={i} style={[styles.dot, i < step && styles.dotOn, i === step - 1 && styles.dotNow]} />
+      ))}
+      <Text style={styles.hint}>
+        Step {step} of {total}
+      </Text>
+    </View>
+  );
+}
+
 export function Loading() {
   return (
     <View style={{ padding: spacing.xl, alignItems: 'center' }}>
@@ -207,4 +225,8 @@ const styles = StyleSheet.create({
   banner: { borderRadius: radii.sm, padding: spacing.md },
   bannerText: { fontFamily: fonts.bodyBold, fontSize: fontSizes.small, color: colors.plum, lineHeight: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  dots: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.bubblegumSoft },
+  dotOn: { backgroundColor: colors.bubblegum },
+  dotNow: { width: 24 },
 });
