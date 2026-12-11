@@ -4,6 +4,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { VIDEO_FRAME_ASPECT } from '@/constants/interests';
 import type { Pin } from '@/lib/posts';
 import { theme } from '@/theme';
 
@@ -16,9 +17,9 @@ const CATEGORY_COLOR: Record<string, string> = {
   other: colors.sky,
 };
 
-/** Pinterest-style variety: each pin gets a stable height ratio from its id. */
+/** Video pins all use one frame size; photo-only pins keep Pinterest-style variety (stable ratio from the id). */
 export function pinAspect(pin: Pin): number {
-  if (pin.video_path && !pin.cover_path) return 9 / 16;
+  if (pin.video_path) return VIDEO_FRAME_ASPECT;
   const ratios = [3 / 4, 4 / 5, 2 / 3, 1];
   const n = parseInt(pin.id.replace(/-/g, '').slice(-4), 16) || 0;
   return ratios[n % ratios.length];
@@ -34,7 +35,7 @@ function FeedVideo({ uri, active }: { uri: string; active: boolean }) {
     if (active) player.play();
     else player.pause();
   }, [active, player]);
-  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />;
+  return <VideoView player={player} style={styles.fill} contentFit="cover" nativeControls={false} />;
 }
 
 export function PinCard({ pin, active = false, showStatus = false }: { pin: Pin; active?: boolean; showStatus?: boolean }) {
@@ -92,7 +93,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: spacing.md,
   },
-  media: { width: '100%', backgroundColor: colors.bubblegumSoft },
+  media: { width: '100%', backgroundColor: colors.bubblegumSoft, overflow: 'hidden' },
+  // Explicit 100% size so the video really fills the frame on the web too.
+  fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   empty: { alignItems: 'center', justifyContent: 'center' },
   playBadge: {
     position: 'absolute',

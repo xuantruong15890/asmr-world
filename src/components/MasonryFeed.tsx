@@ -3,6 +3,7 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -29,7 +30,7 @@ type Props = {
 };
 
 /**
- * Two-column Pinterest-style grid. Each pin goes into whichever column is
+ * Pinterest-style grid: 2 columns on phones, more on wide screens (web). Each pin goes into whichever column is
  * shorter, so cards of different heights pack neatly. Videos of the cards that
  * are on screen play muted, so videos live right inside the feed.
  */
@@ -48,16 +49,20 @@ export function MasonryFeed({
   const [columnsTop, setColumnsTop] = useState(0);
   const [layouts, setLayouts] = useState<Record<string, { y: number; h: number }>>({});
 
+  const { width } = useWindowDimensions();
+  // About 240px per column, so cards stay phone-sized on a big desktop screen.
+  const columnCount = Math.max(2, Math.min(5, Math.floor(width / 240)));
+
   const columns = useMemo(() => {
-    const cols: [Pin[], Pin[]] = [[], []];
-    const heights = [0, 0];
+    const cols: Pin[][] = Array.from({ length: columnCount }, () => []);
+    const heights: number[] = Array(columnCount).fill(0);
     for (const pin of pins) {
-      const i = heights[0] <= heights[1] ? 0 : 1;
+      const i = heights.indexOf(Math.min(...heights));
       cols[i].push(pin);
       heights[i] += 1 / pinAspect(pin) + 0.35; // card media height + info text
     }
     return cols;
-  }, [pins]);
+  }, [pins, columnCount]);
 
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {

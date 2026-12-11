@@ -106,7 +106,7 @@ export default function CreateScreen() {
   };
 
   const pickCover = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, quality: 0.8 });
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [3, 4], quality: 0.8 });
     if (res.canceled) return;
     const a = res.assets[0];
     setCover({ uri: a.uri, mimeType: a.mimeType ?? 'image/jpeg', ext: extFrom(a, 'jpg') });
@@ -209,6 +209,7 @@ export default function CreateScreen() {
           )}
         </Pressable>
       </Row>
+      <Body soft>Videos show in a tall 3:4 frame, so keep the slime in the middle of the shot.</Body>
       <Body soft>Tip: show your hands and the slime, never your face, name or school.</Body>
 
       <Field label="Title" value={title} onChangeText={setTitle} maxLength={80} placeholder="Galaxy cloud slime" />
