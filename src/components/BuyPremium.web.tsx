@@ -4,7 +4,7 @@ import { Body } from '@/components/ui';
 export function BuyPremium() {
   return (
     <Body center soft>
-      Get Premium in the ASMR World app on your phone.
+      Get Premium in the Tingles app on your phone.
     </Body>
   );
 }

@@ -1,4 +1,4 @@
-// Small helpers shared by the ASMR World Edge Functions.
+// Small helpers shared by the Tingles Edge Functions.
 
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',

@@ -68,7 +68,7 @@ export function AccountCard() {
           <Banner tone="warn">
             This deletes your profile, all your pins, comments and boards for good. It cannot be undone.
             {isKid ? ' Ask your grown-up first.' : ''}
-            {settings?.premium_expires_at ? ' Premium time left is not refunded by ASMR World.' : ''}
+            {settings?.premium_expires_at ? ' Premium time left is not refunded by Tingles.' : ''}
           </Banner>
           <Button label="Yes, delete everything" variant="danger" onPress={deleteAccount} loading={busy} />
           <Button label="No, keep my account" variant="secondary" onPress={() => setConfirming(false)} disabled={busy} />
