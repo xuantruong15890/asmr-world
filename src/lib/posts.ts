@@ -79,7 +79,7 @@ export function friendlyError(e: unknown): string {
   const msg = e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String(e.message) : '';
   if (/network|fetch/i.test(msg)) return 'Oops, no internet. Try again in a moment.';
   if (/row-level security|permission/i.test(msg)) return 'You are not allowed to do that yet.';
-  if (/duplicate key.*display_name|profiles_display_name_key/i.test(msg)) return 'That name is taken. Try another one!';
+  if (/duplicate key.*display_name|profiles_display_name_(key|lower_idx)/i.test(msg)) return 'That name is taken. Try another one!';
   if (/ages 10 and up/i.test(msg)) return 'Tingles is for ages 10 and up.';
   if (/Invalid login credentials/i.test(msg)) return 'Email or password is not right.';
   if (/already registered/i.test(msg)) return 'This email already has an account. Try signing in.';
