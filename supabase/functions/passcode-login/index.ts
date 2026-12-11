@@ -11,7 +11,7 @@
 //  * Supabase only limits wrong passwords per network address, not per
 //    account, so a short passcode could be guessed from many addresses.
 //    Here every wrong try is counted per profile name AND per address, with
-//    lockouts (see migration 20261217000000_passcode_login.sql).
+//    lockouts (see migration 20261218000000_passcode_login.sql).
 //  * Unknown names and wrong passcodes get the exact same answer (and take
 //    the same time), so nobody can find out which names have a passcode.
 //  * The passcode is never stored or logged: only a bcrypt hash is kept,
