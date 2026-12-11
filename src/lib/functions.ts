@@ -14,7 +14,7 @@ export async function callFunction<T>(name: string, body: Record<string, unknown
       const answer = await error.context.json().catch(() => null);
       if (answer?.error) throw new Error(answer.error);
     }
-    throw new Error('Could not reach ASMR World. Check the internet and try again.');
+    throw new Error('Could not reach Tingles. Check the internet and try again.');
   }
   return data as T;
 }

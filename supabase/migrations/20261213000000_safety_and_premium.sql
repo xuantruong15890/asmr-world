@@ -1,5 +1,5 @@
 -- =====================================================================
--- ASMR World: safety and launch (step 4)
+-- Tingles: safety and launch (step 4)
 --  * Reports: one report per person per thing, auto-hide after 3 reports,
 --    moderators see and resolve reports
 --  * Edited pins go back to the safety check

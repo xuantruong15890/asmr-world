@@ -85,7 +85,7 @@ Then add the secrets with `npx supabase secrets set NAME=value`:
 | Secret | For | Where to get it |
 | --- | --- | --- |
 | `RESEND_API_KEY` | parent email | [resend.com](https://resend.com) account → API Keys (verify your email domain there) |
-| `CONSENT_EMAIL_FROM` | parent email | e.g. `ASMR World <grown-ups@your-domain.com>` |
+| `CONSENT_EMAIL_FROM` | parent email | e.g. `Tingles <grown-ups@your-domain.com>` |
 | `PARENT_PAGE_URL` | parent email | The web address of the app's `/grown-up` page, e.g. `https://your-domain.com/grown-up` (host the web build with `npx expo export --platform web` and EAS Hosting) |
 | `PREMIUM_PRODUCT_ID` | Premium | Same as `EXPO_PUBLIC_PREMIUM_PRODUCT_ID` (default `premium_3_years`) |
 | `APPLE_BUNDLE_ID` | Premium (iPhone) | Your app's bundle id |

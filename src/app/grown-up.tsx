@@ -69,9 +69,9 @@ export default function GrownUpScreen() {
         ) : (
           <>
             <Card>
-              <Heading>{name} wants to join ASMR World</Heading>
+              <Heading>{name} wants to join Tingles</Heading>
               <Body>
-                ASMR World is a place to share slime, squishy and ASMR craft recipes. With your OK, {name} can post
+                Tingles is a place to share slime, squishy and ASMR craft recipes. With your OK, {name} can post
                 recipes, videos and photos, react, save to boards, and comment using friendly preset phrases.
               </Body>
               <Body>

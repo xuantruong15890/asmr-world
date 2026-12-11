@@ -16,7 +16,7 @@
 //
 // Secrets (npx supabase secrets set NAME=value):
 //   RESEND_API_KEY      API key from resend.com (email sending)
-//   CONSENT_EMAIL_FROM  e.g. "ASMR World <grown-ups@your-domain.com>"
+//   CONSENT_EMAIL_FROM  e.g. "Tingles <grown-ups@your-domain.com>"
 //   PARENT_PAGE_URL     e.g. https://your-domain.com/grown-up
 // Deploy: npx supabase functions deploy parent-consent --no-verify-jwt
 
@@ -51,15 +51,15 @@ async function sendEmail(to: string, childName: string, link: string) {
     body: JSON.stringify({
       from: requireEnv('CONSENT_EMAIL_FROM'),
       to: [to],
-      subject: 'Your child asked to join ASMR World',
+      subject: 'Your child asked to join Tingles',
       text:
-        `Hello,\n\nA child (profile name: ${childName}) signed up for ASMR World with this email address and asked for your permission to post slime and squishy recipes and to comment.\n\n` +
+        `Hello,\n\nA child (profile name: ${childName}) signed up for Tingles with this email address and asked for your permission to post slime and squishy recipes and to comment.\n\n` +
         `Open this link to say yes or no, or to delete the account. It works for ${LINK_DAYS} days:\n${link}\n\n` +
-        `If you don't know about this, you can ignore this email. The account cannot post or comment without your OK.\n\nASMR World`,
+        `If you don't know about this, you can ignore this email. The account cannot post or comment without your OK.\n\nTingles`,
       html:
-        `<p>Hello,</p><p>A child (profile name: <b>${name}</b>) signed up for ASMR World with this email address and asked for your permission to post slime and squishy recipes and to comment.</p>` +
+        `<p>Hello,</p><p>A child (profile name: <b>${name}</b>) signed up for Tingles with this email address and asked for your permission to post slime and squishy recipes and to comment.</p>` +
         `<p><a href="${escapeHtml(link)}">Say yes or no, or delete the account</a> (the link works for ${LINK_DAYS} days).</p>` +
-        `<p>If you don't know about this, you can ignore this email. The account cannot post or comment without your OK.</p><p>ASMR World</p>`,
+        `<p>If you don't know about this, you can ignore this email. The account cannot post or comment without your OK.</p><p>Tingles</p>`,
     }),
   });
   if (!res.ok) throw new Error(`Email failed: ${res.status} ${await res.text()}`);
