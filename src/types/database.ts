@@ -445,8 +445,12 @@ export type Database = {
         Args: { p_comment_id: string; p_status: Database['public']['Enums']['moderation_status'] };
         Returns: undefined;
       };
-      request_parent_consent: {
+      is_guest: {
         Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      request_parent_consent: {
+        Args: { p_parent_email?: string | null };
         Returns: Database['public']['Enums']['consent_status'];
       };
       feed_for_you: {

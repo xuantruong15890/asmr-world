@@ -7,13 +7,14 @@ import { supabase } from '@/lib/supabase';
 import type { Enums } from '@/types/database';
 
 /**
- * Everything the 3 sign-up screens collect before the account exists.
- * It lives in memory while they tap through, then is sent with the sign-up
- * (as user metadata) so nothing is lost if they must confirm their email
- * first: the app finishes the profile from it on their first sign-in.
+ * Everything the sign-up screens collect before the account exists.
+ * It lives in memory while they tap through, then is sent with the guest
+ * sign-in (as user metadata), so the app can always finish the profile.
  */
 export type SignupDraft = {
   birthYear: number | null;
+  /** Kids 10-12 only: the grown-up's email (never sent as user metadata). */
+  parentEmail: string;
   displayName: string;
   avatar: { color: string; sticker: string };
   interests: string[];
@@ -28,6 +29,7 @@ export const randomAvatar = () => ({ color: pick(AVATAR_COLORS).value as string,
 
 const freshDraft = (): SignupDraft => ({
   birthYear: null,
+  parentEmail: '',
   displayName: randomName(),
   avatar: randomAvatar(),
   interests: [...SUGGESTED_INTERESTS],
@@ -65,6 +67,8 @@ export function draftToMetadata(d: SignupDraft) {
     avatar: d.avatar,
     interests: d.interests,
     watching_style: d.watchingStyle,
+    // Lets the Me page ask "pick a password" after they save the account.
+    started_as_guest: true,
   };
 }
 
@@ -117,6 +121,41 @@ export async function saveInterests(userId: string, interests: string[], style: 
     .not('interest_slug', 'in', `(${interests.map((s) => `"${s}"`).join(',')})`);
   if (del.error) throw del.error;
   await supabase.from('account_settings').update({ watching_style: style }).eq('id', userId);
+}
+
+export const looksLikeEmail = (email: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+
+/**
+ * Creates the account with no email or password (a Supabase guest account)
+ * and saves everything picked on the sign-up screens.
+ *
+ * Teens: the feed opens right after. Kids (10-12): the grown-up's email is
+ * saved as the consent contact (server-only) and "Ask a grown-up" opens.
+ */
+export async function startAsGuest(d: SignupDraft): Promise<{ isKid: boolean }> {
+  if (!d.birthYear) throw new Error('Please pick your birth year first.');
+  const isKid = isKidYear(d.birthYear);
+  if (isKid && !looksLikeEmail(d.parentEmail)) throw new Error("Please type your grown-up's email.");
+
+  const { data, error } = await supabase.auth.signInAnonymously({
+    // The server reads birth_year to decide kid or teen (and refuses under 10).
+    options: { data: draftToMetadata(d) },
+  });
+  if (error) throw error;
+  const uid = data.user?.id;
+  if (!uid) throw new Error('Could not start. Please try again.');
+
+  await saveProfile(uid, d.displayName, d.avatar);
+  if (isKid) {
+    const { error: consentError } = await supabase.rpc('request_parent_consent', {
+      p_parent_email: d.parentEmail.trim(),
+    });
+    if (consentError) throw consentError;
+    // Interests are saved after "Ask a grown-up" (automatically, from metadata).
+    return { isKid };
+  }
+  await saveInterests(uid, d.interests, d.watchingStyle);
+  return { isKid };
 }
 
 /** Start over (used when someone goes back to the welcome screen). */

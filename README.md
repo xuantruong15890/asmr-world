@@ -33,24 +33,41 @@ Other commands:
    - the **Project URL** → `EXPO_PUBLIC_SUPABASE_URL`
    - the **Publishable key** (starts with `sb_publishable_`; older projects call it the `anon` public key) → `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 3. Paste both into `.env`. Restart `npm start`.
-4. Create the database tables: open **SQL Editor** in Supabase and run these two files, in this order
+4. Create the database tables: open **SQL Editor** in Supabase and run these files, in this order
    (paste the whole file, press **Run**, then do the next one):
    1. [`supabase/migrations/20261211000000_initial_schema.sql`](supabase/migrations/20261211000000_initial_schema.sql)
    2. [`supabase/migrations/20261212000000_mvp_features.sql`](supabase/migrations/20261212000000_mvp_features.sql)
    3. [`supabase/migrations/20261213000000_safety_and_premium.sql`](supabase/migrations/20261213000000_safety_and_premium.sql)
+   4. [`supabase/migrations/20261214000000_guest_accounts.sql`](supabase/migrations/20261214000000_guest_accounts.sql)
 
    (Developers can instead use the Supabase CLI: `npx supabase link` then `npx supabase db push`.)
-5. Make yourself a moderator, so you can approve new pins: sign up in the app, then in Supabase open
+5. Turn on joining without an email: **Authentication → Sign In / Providers**, switch on
+   **Allow anonymous sign-ins**, press **Save**. (Sign-up shows an error until this is on.)
+6. Make yourself a moderator, so you can approve new pins: sign up in the app, then in Supabase open
    **Authentication → Users**, copy your user's **UID**, and run this in **SQL Editor**:
    ```sql
    insert into public.moderators (user_id) values ('PASTE-YOUR-UID-HERE');
    ```
    Restart the app. A **Safety check queue** button appears on your **Me** page.
 
+### How joining works (no email)
+
+- Sign-up asks only for a birth year and interests (a safe name is made for you). The app then makes a
+  **guest account** (Supabase anonymous sign-in) and the feed opens. Kids 10-12 add one step: a grown-up's email,
+  used only to ask the grown-up for permission.
+- Guests can save their account later on **Me → Save my account**: type an email, tap the link Supabase emails
+  them, then pick a password. Until then the account lives only on that phone or browser, and signing out loses it.
+- Spam limits for guest accounts (saved accounts are not limited): 3 pins, 20 comments, 10 reports and 10 boards a
+  day. Guest reports reach moderators but do not hide a pin automatically.
+- Supabase also limits new guest accounts to 30 an hour from one internet address (Authentication → Rate Limits).
+  Schools share one address, so raise it if needed. Before launch, consider turning on CAPTCHA
+  (Authentication → Attack Protection) to stop bots.
+- Supabase never deletes guest accounts by itself. Unused ones can be cleaned up later.
+
 ### Testing tips
 
-- **Email confirmation**: Supabase sends a confirmation link at sign-up by default. For quick testing you can turn it off in
-  **Authentication → Sign In / Providers → Email → Confirm email**. Turn it back on before launch.
+- **Email confirmation**: only used when someone saves their account (Me → Save my account). Leave
+  **Authentication → Sign In / Providers → Email → Confirm email** on.
 - **Approving a kid account by hand**: until the parent email is set up (below), unlock a test kid
   account in **Table Editor → account_settings**: find the row and set `parent_consent` to `approved`.
 - **Giving a test account Premium**: in **Table Editor → account_settings** set `premium_expires_at` to a date 3 years ahead.
