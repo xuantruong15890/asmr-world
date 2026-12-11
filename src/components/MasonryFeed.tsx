@@ -10,13 +10,12 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import { PinCard, pinAspect } from '@/components/PinCard';
+import { PinCard, pinAspect, type CardPin } from '@/components/PinCard';
 import { Loading } from '@/components/ui';
-import type { Pin } from '@/lib/posts';
 import { theme } from '@/theme';
 
 type Props = {
-  pins: Pin[];
+  pins: CardPin[];
   header?: ReactNode;
   empty?: ReactNode;
   loading?: boolean;
@@ -27,6 +26,8 @@ type Props = {
   showStatus?: boolean;
   /** Play videos that are on screen. */
   autoplay?: boolean;
+  /** Watch-only mode (no account): cards open the public pin page. */
+  watchOnly?: boolean;
 };
 
 /**
@@ -44,6 +45,7 @@ export function MasonryFeed({
   onEndReached,
   showStatus,
   autoplay = true,
+  watchOnly = false,
 }: Props) {
   const [view, setView] = useState({ y: 0, h: 800 });
   const [columnsTop, setColumnsTop] = useState(0);
@@ -54,7 +56,7 @@ export function MasonryFeed({
   const columnCount = Math.max(2, Math.min(5, Math.floor(width / 240)));
 
   const columns = useMemo(() => {
-    const cols: Pin[][] = Array.from({ length: columnCount }, () => []);
+    const cols: CardPin[][] = Array.from({ length: columnCount }, () => []);
     const heights: number[] = Array(columnCount).fill(0);
     for (const pin of pins) {
       const i = heights.indexOf(Math.min(...heights));
@@ -108,7 +110,7 @@ export function MasonryFeed({
           <View key={ci} style={styles.column}>
             {col.map((pin) => (
               <View key={pin.id} onLayout={onCardLayout(pin.id)}>
-                <PinCard pin={pin} active={isActive(pin.id)} showStatus={showStatus} />
+                <PinCard pin={pin} active={isActive(pin.id)} showStatus={showStatus} watchOnly={watchOnly} />
               </View>
             ))}
           </View>

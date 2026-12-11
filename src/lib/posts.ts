@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import type { Enums, Tables } from '@/types/database';
+import type { Database, Enums, Tables } from '@/types/database';
 
 export const MEDIA_BUCKET = 'pin-media';
 
@@ -13,27 +13,27 @@ export type Pin = Tables<'posts'> & {
 /**
  * Videos and covers live in a private bucket, so the app asks Supabase for
  * signed links that work for one hour. The database only returns links for
- * media the user is allowed to see.
+ * media the user is allowed to see (watchers: published pins only).
  */
+async function signMedia(paths: (string | null)[]): Promise<Map<string, string>> {
+  const unique = Array.from(new Set(paths.filter((x): x is string => !!x)));
+  const urlByPath = new Map<string, string>();
+  if (unique.length === 0) return urlByPath;
+  const { data } = await supabase.storage.from(MEDIA_BUCKET).createSignedUrls(unique, 60 * 60);
+  for (const s of data ?? []) {
+    if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl);
+  }
+  return urlByPath;
+}
+
 export async function withMedia(posts: Tables<'posts'>[]): Promise<Pin[]> {
   if (posts.length === 0) return [];
 
-  const paths = Array.from(
-    new Set(posts.flatMap((p) => [p.video_path, p.cover_path]).filter((x): x is string => !!x))
-  );
   const authorIds = Array.from(new Set(posts.map((p) => p.author_id)));
-
-  const [signed, authors] = await Promise.all([
-    paths.length
-      ? supabase.storage.from(MEDIA_BUCKET).createSignedUrls(paths, 60 * 60)
-      : Promise.resolve({ data: [] as { path: string | null; signedUrl: string }[] }),
+  const [urlByPath, authors] = await Promise.all([
+    signMedia(posts.flatMap((p) => [p.video_path, p.cover_path])),
     supabase.from('profiles').select('id, display_name').in('id', authorIds),
   ]);
-
-  const urlByPath = new Map<string, string>();
-  for (const s of signed.data ?? []) {
-    if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl);
-  }
   const nameById = new Map((authors.data ?? []).map((a) => [a.id, a.display_name]));
 
   return posts.map((p) => ({
@@ -42,6 +42,58 @@ export async function withMedia(posts: Tables<'posts'>[]): Promise<Pin[]> {
     videoUrl: p.video_path ? (urlByPath.get(p.video_path) ?? null) : null,
     coverUrl: p.cover_path ? (urlByPath.get(p.cover_path) ?? null) : null,
   }));
+}
+
+// ---------------------------------------------------------------------
+// Watch-only mode (no account). These use public database functions that
+// return published pins only, with no user ids. Nothing about the watcher
+// is sent or stored.
+// ---------------------------------------------------------------------
+
+type PublicRow = Database['public']['Functions']['public_feed']['Returns'][number];
+
+/** A published pin as watchers see it: no author id, no moderation fields. */
+export type PublicPin = Omit<PublicRow, 'author_name'> & {
+  authorName: string | null;
+  videoUrl: string | null;
+  coverUrl: string | null;
+};
+
+export type PublicPinDetail = {
+  pin: PublicPin;
+  ingredients: { position: number; name: string; amount: string | null }[];
+  steps: { position: number; body: string }[];
+  reactions: Record<Enums<'reaction_kind'>, number>;
+};
+
+async function withPublicMedia(rows: PublicRow[]): Promise<PublicPin[]> {
+  const urlByPath = await signMedia(rows.flatMap((p) => [p.video_path, p.cover_path]));
+  return rows.map(({ author_name, ...p }) => ({
+    ...p,
+    authorName: author_name,
+    videoUrl: p.video_path ? (urlByPath.get(p.video_path) ?? null) : null,
+    coverUrl: p.cover_path ? (urlByPath.get(p.cover_path) ?? null) : null,
+  }));
+}
+
+export async function fetchPublicFeed(category: Enums<'pin_category'> | null, offset: number) {
+  const { data, error } = await supabase.rpc('public_feed', {
+    p_category: category,
+    p_limit: PAGE_SIZE,
+    p_offset: offset,
+  });
+  if (error) throw error;
+  return withPublicMedia(data ?? []);
+}
+
+/** Null when the pin is not published (or does not exist). */
+export async function fetchPublicPin(id: string): Promise<PublicPinDetail | null> {
+  const { data, error } = await supabase.rpc('public_pin', { p_post_id: id });
+  if (error) throw error;
+  if (!data) return null;
+  const detail = data as unknown as Omit<PublicPinDetail, 'pin'> & { pin: PublicRow };
+  const [pin] = await withPublicMedia([detail.pin]);
+  return { ...detail, pin };
 }
 
 export const PAGE_SIZE = 20;
