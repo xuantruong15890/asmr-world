@@ -118,7 +118,7 @@ export default function ProfileScreen() {
             {isModerator ? <Button label="🛡️ Safety check queue" variant="secondary" onPress={() => router.push('/moderation')} /> : null}
 
             <Heading>My pins</Heading>
-            {pending ? <Body soft>{pending} waiting for a safety check.</Body> : null}
+            {pending ? <Body soft>{pending} hidden while a helper checks a report.</Body> : null}
           </View>
         }
         empty={<Body soft>You haven&apos;t posted yet. Tap Create to share your first recipe!</Body>}

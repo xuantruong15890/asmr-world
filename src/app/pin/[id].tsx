@@ -97,7 +97,7 @@ export default function PinDetailScreen() {
       <Screen>
         <Title center>Pin not found</Title>
         <Body center soft>
-          It may have been removed, or it is still waiting for a safety check.
+          It may have been removed, or hidden while a helper checks a report.
         </Body>
       </Screen>
     );
@@ -156,7 +156,7 @@ export default function PinDetailScreen() {
           preset_key: preset?.key ?? null,
           body: preset ? preset.body : commentText.trim().slice(0, 300),
         }),
-      'Comment sent! It shows up for others after a quick safety check.'
+      'Comment posted!'
     ).then(() => setCommentText(''));
 
   const report = (reason: Enums<'report_reason'>) =>
@@ -186,7 +186,7 @@ export default function PinDetailScreen() {
         {!isApproved ? (
           <Banner tone={pin.status === 'pending' ? 'warn' : 'error'}>
             {pin.status === 'pending'
-              ? '⏳ Waiting for a safety check. Only you can see this pin for now.'
+              ? '⏳ Hidden for now: a helper is checking a report. Only you can see this pin.'
               : `✋ This pin is not shown to others.${pin.rejection_reason ? ` Reason: ${pin.rejection_reason}` : ''}`}
           </Banner>
         ) : null}
@@ -291,7 +291,7 @@ export default function PinDetailScreen() {
             <View key={c.id} style={styles.comment}>
               <Text style={styles.commentAuthor}>@{c.authorName ?? 'someone'}</Text>
               <Body>{c.body}</Body>
-              {c.status === 'pending' ? <Text style={styles.pending}>⏳ Waiting for safety check</Text> : null}
+              {c.status === 'pending' ? <Text style={styles.pending}>⏳ Hidden while a helper checks a report</Text> : null}
               {c.author_id !== userId && c.status === 'approved' ? (
                 <Text
                   accessibilityRole="button"

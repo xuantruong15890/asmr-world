@@ -39,11 +39,13 @@ Other commands:
    2. [`supabase/migrations/20261212000000_mvp_features.sql`](supabase/migrations/20261212000000_mvp_features.sql)
    3. [`supabase/migrations/20261213000000_safety_and_premium.sql`](supabase/migrations/20261213000000_safety_and_premium.sql)
    4. [`supabase/migrations/20261214000000_guest_accounts.sql`](supabase/migrations/20261214000000_guest_accounts.sql)
+   5. [`supabase/migrations/20261215000000_table_grants.sql`](supabase/migrations/20261215000000_table_grants.sql)
+   6. [`supabase/migrations/20261216000000_publish_right_away.sql`](supabase/migrations/20261216000000_publish_right_away.sql)
 
    (Developers can instead use the Supabase CLI: `npx supabase link` then `npx supabase db push`.)
 5. Turn on joining without an email: **Authentication → Sign In / Providers**, switch on
    **Allow anonymous sign-ins**, press **Save**. (Sign-up shows an error until this is on.)
-6. Make yourself a moderator, so you can approve new pins: sign up in the app, then in Supabase open
+6. Make yourself a moderator, so you can handle reports: sign up in the app, then in Supabase open
    **Authentication → Users**, copy your user's **UID**, and run this in **SQL Editor**:
    ```sql
    insert into public.moderators (user_id) values ('PASTE-YOUR-UID-HERE');
@@ -123,7 +125,7 @@ Not built yet for Premium: refunds are not removed automatically (Apple / Google
 
 - **Report**: every pin and every comment from someone else has a Report button. One report per person per thing.
 - **Auto-hide**: when 3 different people report a pin or comment, it is hidden and goes back to the safety check queue.
-- **Edits are re-checked**: changing an approved pin's title, text, video, cover or tags sends it back to the queue.
+- **Published right away**: new pins and comments (all ages) show up for others as soon as they are posted, and edits stay visible. Safety works through reports, auto-hide and moderators.
 - **Moderators** see open reports at the top of the Safety check queue, with the reasons, and choose **Remove** or **Keep**.
 - **Block**: on any pin, "Report this pin" → Block the creator.
 
@@ -175,7 +177,7 @@ Row level security is on for every table. Built-in safety rules:
 
 - Age is checked at sign-up: under 10 is refused, 10–12 becomes a kid account, 13+ a teen account. The app cannot change this later.
 - Kid accounts cannot post, comment, react or save until a parent approves.
-- New pins and comments start as **pending** and are only shown to others after moderation.
+- New pins and comments are published right away. They only become **pending** (hidden) after 3 reports, until a moderator decides.
 - Kid boards are always private; kids can only send preset comment phrases.
 - Blocked users disappear from each other's feeds, comments and boards.
 - Videos live in a private `pin-media` storage bucket and are only viewable once their pin is approved.

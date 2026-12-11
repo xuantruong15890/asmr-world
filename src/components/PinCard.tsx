@@ -59,7 +59,7 @@ export function PinCard({ pin, active = false, showStatus = false }: { pin: Pin;
           ) : null}
           {showStatus && pin.status !== 'approved' ? (
             <View style={[styles.status, { backgroundColor: pin.status === 'pending' ? colors.butter : colors.bubblegumSoft }]}>
-              <Text style={styles.playText}>{pin.status === 'pending' ? '⏳ Safety check' : '✋ Not shown'}</Text>
+              <Text style={styles.playText}>{pin.status === 'pending' ? '⏳ Being checked' : '✋ Not shown'}</Text>
             </View>
           ) : null}
         </View>
