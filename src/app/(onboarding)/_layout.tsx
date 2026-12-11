@@ -24,9 +24,9 @@ export default function OnboardingLayout() {
         headerBackButtonDisplayMode: 'minimal',
       }}>
       <Stack.Screen name="welcome" options={{ headerShown: false }} />
-      <Stack.Screen name="about-you" options={{ title: 'Join ASMR World' }} />
-      <Stack.Screen name="interests" options={{ title: 'Join ASMR World' }} />
-      <Stack.Screen name="account" options={{ title: 'Join ASMR World' }} />
+      <Stack.Screen name="about-you" options={{ title: 'Join Tingles' }} />
+      <Stack.Screen name="interests" options={{ title: 'Join Tingles' }} />
+      <Stack.Screen name="account" options={{ title: 'Join Tingles' }} />
       <Stack.Screen name="sign-in" options={{ title: 'Sign in' }} />
       <Stack.Screen name="parent-consent" options={{ title: 'Ask a grown-up', headerBackVisible: false }} />
     </Stack>

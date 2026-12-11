@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "ASMR World",
+    "name": "Tingles",
     "slug": "asmr-world",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "asmrworld",
+    "scheme": "tingles",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FFF8F2",
     "ios": {
@@ -39,7 +39,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "ASMR World needs your photos so you can add videos and pictures of your slime to a pin.",
+          "photosPermission": "Tingles needs your photos so you can add videos and pictures of your slime to a pin.",
           "cameraPermission": false,
           "microphonePermission": false
         }

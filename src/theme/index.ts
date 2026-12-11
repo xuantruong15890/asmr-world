@@ -1,5 +1,5 @@
 /**
- * ASMR World kawaii theme.
+ * Tingles kawaii theme.
  * Values come from the "Kawaii visual direction" section of the v1 product spec.
  * Every screen should read colors, fonts, sizes and corners from here,
  * never hard-code them.

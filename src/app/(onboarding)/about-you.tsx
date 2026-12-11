@@ -77,7 +77,7 @@ export default function AboutYouScreen() {
     return (
       <Screen>
         <Title center>Thanks for stopping by! 💕</Title>
-        <Body center>ASMR World is for ages 10 and up. Come back when you&apos;re a little older!</Body>
+        <Body center>Tingles is for ages 10 and up. Come back when you&apos;re a little older!</Body>
       </Screen>
     );
   }
@@ -125,7 +125,7 @@ export default function AboutYouScreen() {
         </>
       ) : null}
 
-      <Heading>Your name in ASMR World</Heading>
+      <Heading>Your name in Tingles</Heading>
       <Card style={styles.nameCard}>
         <View style={[styles.avatar, { backgroundColor: draft.avatar.color }]}>
           <Text style={{ fontSize: 30 }}>{draft.avatar.sticker}</Text>

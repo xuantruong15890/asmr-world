@@ -78,7 +78,7 @@ export default function CreateScreen() {
         <Text style={{ fontSize: 48, textAlign: 'center' }}>🎉</Text>
         <Title center>Sent for a safety check!</Title>
         <Body center soft>
-          A helper checks every new pin to keep ASMR World safe. Others will see it once it&apos;s approved. You can
+          A helper checks every new pin to keep Tingles safe. Others will see it once it&apos;s approved. You can
           see it on your Me page now.
         </Body>
         <Button label="Make another" onPress={() => setDone(false)} />

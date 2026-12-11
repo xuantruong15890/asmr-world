@@ -18,7 +18,7 @@ export default function WelcomeScreen() {
   return (
     <Screen>
       <Mochi size={56} />
-      <Title center>ASMR World</Title>
+      <Title center>Tingles</Title>
       <Body center soft>
         Share and discover slime, squishy and ASMR recipes with step-by-step videos. ✨
       </Body>

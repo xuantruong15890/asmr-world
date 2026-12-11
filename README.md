@@ -1,4 +1,6 @@
-# ASMR World
+# Tingles
+
+> The app used to be called "ASMR World". The code folder, the Expo project slug (`asmr-world`) and the web address https://asmr-world.expo.app keep the old name on purpose, so the live web link and the Expo project keep working. The name people see is Tingles.
 
 A kawaii, Pinterest-style app where kids (10+) and teens share short tutorial videos and step-by-step recipes for slime, squishies and other ASMR crafts. Built with **Expo (React Native, TypeScript, Expo Router)** for iOS and Android, with **Supabase** for login, database and video storage.
 
