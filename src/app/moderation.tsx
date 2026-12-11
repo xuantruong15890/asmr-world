@@ -5,8 +5,19 @@ import { Text, View } from 'react-native';
 import { Banner, Body, Button, Card, Chip, Heading, Loading, Row, Screen } from '@/components/ui';
 import { friendlyError, withMedia, type Pin } from '@/lib/posts';
 import { supabase } from '@/lib/supabase';
-import type { Tables } from '@/types/database';
+import type { Database, Tables } from '@/types/database';
 import { theme } from '@/theme';
+
+type OpenReport = Database['public']['Functions']['open_reports']['Returns'][number];
+
+const REASON_LABEL: Record<string, string> = {
+  unsafe: 'Unsafe',
+  mean_or_bullying: 'Mean or bullying',
+  personal_info: 'Personal info',
+  spam: 'Spam',
+  not_slime_or_asmr: 'Not slime / ASMR',
+  other: 'Something else',
+};
 
 const REJECT_REASONS = ['Not safe to copy', 'Shows personal info', 'Not slime / ASMR', 'Mean or rude'];
 
@@ -17,15 +28,18 @@ const REJECT_REASONS = ['Not safe to copy', 'Shows personal info', 'Not slime / 
 export default function ModerationScreen() {
   const [pins, setPins] = useState<Pin[]>([]);
   const [comments, setComments] = useState<Tables<'comments'>[]>([]);
+  const [reports, setReports] = useState<OpenReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [p, c] = await Promise.all([
+    const [p, c, r] = await Promise.all([
       supabase.from('posts').select('*').eq('status', 'pending').order('created_at').limit(30),
       supabase.from('comments').select('*').eq('status', 'pending').order('created_at').limit(50),
+      supabase.rpc('open_reports'),
     ]);
+    setReports(r.data ?? []);
     setPins(await withMedia(p.data ?? []));
     setComments(c.data ?? []);
     setLoading(false);
@@ -59,11 +73,57 @@ export default function ModerationScreen() {
     load();
   };
 
+  const resolveReport = async (reportId: string, action: 'remove' | 'keep') => {
+    setError(null);
+    const { error: err } = await supabase.rpc('resolve_report', { p_report_id: reportId, p_action: action });
+    if (err) setError(friendlyError(err));
+    load();
+  };
+
   if (loading) return <Loading />;
 
   return (
     <Screen edges={['bottom']}>
       {error ? <Banner tone="error">{error}</Banner> : null}
+      <Heading>Reports ({reports.length})</Heading>
+      {reports.length === 0 ? <Body soft>No open reports. 🌈</Body> : null}
+      {reports.map((r) => (
+        <Card key={r.report_id}>
+          <Body>
+            {r.target_type === 'post' ? '📌 Pin' : r.target_type === 'comment' ? '💬 Comment' : '🙂 Profile'} by @
+            {r.author_name ?? 'someone'} · reported {r.report_count}×
+          </Body>
+          <Text style={{ fontFamily: theme.fonts.bodyBold, color: theme.colors.plum }}>{r.preview ?? '(already deleted)'}</Text>
+          <Body soft>{r.reasons.map((x) => REASON_LABEL[x] ?? x).join(' · ')}</Body>
+          {r.details.map((d, i) => (
+            <Body key={i} soft>
+              “{d}”
+            </Body>
+          ))}
+          {r.target_type === 'post' ? (
+            <Button
+              label="Open the pin"
+              variant="ghost"
+              onPress={() => router.push({ pathname: '/pin/[id]', params: { id: r.target_id } })}
+            />
+          ) : null}
+          <Row>
+            {r.target_type !== 'profile' ? (
+              <Button label="🗑️ Remove" variant="danger" onPress={() => resolveReport(r.report_id, 'remove')} style={{ flex: 1 }} />
+            ) : null}
+            <Button
+              label={r.target_type === 'profile' ? 'Done' : '👍 Keep'}
+              variant="secondary"
+              onPress={() => resolveReport(r.report_id, r.target_type === 'profile' ? 'remove' : 'keep')}
+              style={{ flex: 1 }}
+            />
+          </Row>
+          {r.target_type === 'profile' ? (
+            <Body soft>To pause or delete a profile, use Supabase (Authentication → Users), then tap Done.</Body>
+          ) : null}
+        </Card>
+      ))}
+
       <Heading>Pins waiting ({pins.length})</Heading>
       {pins.length === 0 ? <Body soft>All caught up! 🎉</Body> : null}
       {pins.map((p) => (
@@ -94,6 +154,7 @@ export default function ModerationScreen() {
       ))}
 
       <Heading>Comments waiting ({comments.length})</Heading>
+      {comments.length === 0 ? <Body soft>All caught up! 🎉</Body> : null}
       {comments.map((c) => (
         <Card key={c.id}>
           <Body>{c.body}</Body>

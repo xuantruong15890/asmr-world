@@ -88,6 +88,8 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
           <Stack.Screen name="moderation" options={{ headerShown: true, title: 'Safety check' }} />
         </Stack.Protected>
       </Stack.Protected>
+      {/* Opened from the parent consent email: no sign-in needed. */}
+      <Stack.Screen name="grown-up" />
       <Stack.Protected guard={!isOnboarded}>
         <Stack.Screen name="(onboarding)" />
       </Stack.Protected>

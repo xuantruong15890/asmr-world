@@ -134,6 +134,7 @@ export type Database = {
           preset_key: string | null;
           body: string;
           status: Database["public"]["Enums"]["moderation_status"];
+          hidden_by_reports: boolean;
           created_at: string;
         };
         Insert: {
@@ -143,6 +144,7 @@ export type Database = {
           preset_key?: string | null;
           body: string;
           status?: Database["public"]["Enums"]["moderation_status"];
+          hidden_by_reports?: boolean;
           created_at?: string;
         };
         Update: {
@@ -152,6 +154,7 @@ export type Database = {
           preset_key?: string | null;
           body?: string;
           status?: Database["public"]["Enums"]["moderation_status"];
+          hidden_by_reports?: boolean;
           created_at?: string;
         };
         Relationships: [
@@ -276,6 +279,7 @@ export type Database = {
           tags: string[];
           status: Database["public"]["Enums"]["moderation_status"];
           rejection_reason: string | null;
+          hidden_by_reports: boolean;
           approved_at: string | null;
           created_at: string;
           updated_at: string;
@@ -295,6 +299,7 @@ export type Database = {
           tags?: string[];
           status?: Database["public"]["Enums"]["moderation_status"];
           rejection_reason?: string | null;
+          hidden_by_reports?: boolean;
           approved_at?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -314,6 +319,7 @@ export type Database = {
           tags?: string[];
           status?: Database["public"]["Enums"]["moderation_status"];
           rejection_reason?: string | null;
+          hidden_by_reports?: boolean;
           approved_at?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -454,6 +460,21 @@ export type Database = {
         SetofOptions: { from: '*'; to: 'posts'; isOneToOne: false; isSetofReturn: true };
       };
       popular_tags: { Args: { p_limit?: number }; Returns: { tag: string; uses: number }[] };
+      resolve_report: { Args: { p_report_id: string; p_action: 'remove' | 'keep' }; Returns: undefined };
+      open_reports: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          report_id: string;
+          target_type: Database['public']['Enums']['report_target'];
+          target_id: string;
+          report_count: number;
+          reasons: string[];
+          details: string[];
+          first_reported_at: string;
+          preview: string | null;
+          author_name: string | null;
+        }[];
+      };
     };
     Enums: {
       account_type: 'kid' | 'teen';
