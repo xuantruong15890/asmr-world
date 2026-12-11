@@ -79,7 +79,10 @@ export type Database = {
           post_id?: string;
           created_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          { foreignKeyName: 'board_pins_post_id_fkey'; columns: ['post_id']; isOneToOne: false; referencedRelation: 'posts'; referencedColumns: ['id'] },
+          { foreignKeyName: 'board_pins_board_id_fkey'; columns: ['board_id']; isOneToOne: false; referencedRelation: 'boards'; referencedColumns: ['id'] },
+        ];
       };
       boards: {
         Row: {
@@ -111,6 +114,18 @@ export type Database = {
         };
         Relationships: [];
       };
+      comment_presets: {
+        Row: { key: string; body: string; sort_order: number };
+        Insert: { key: string; body: string; sort_order?: number };
+        Update: { key?: string; body?: string; sort_order?: number };
+        Relationships: [];
+      };
+      moderators: {
+        Row: { user_id: string; created_at: string };
+        Insert: { user_id: string; created_at?: string };
+        Update: { user_id?: string; created_at?: string };
+        Relationships: [];
+      };
       comments: {
         Row: {
           id: string;
@@ -139,7 +154,9 @@ export type Database = {
           status?: Database["public"]["Enums"]["moderation_status"];
           created_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          { foreignKeyName: 'comments_author_id_fkey'; columns: ['author_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+        ];
       };
       interests: {
         Row: {
@@ -301,7 +318,9 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          { foreignKeyName: 'posts_author_id_fkey'; columns: ['author_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+        ];
       };
       profile_interests: {
         Row: {
@@ -411,6 +430,30 @@ export type Database = {
       can_view_post: { Args: { p_post_id: string }; Returns: boolean };
       owns_post: { Args: { p_post_id: string }; Returns: boolean };
       owns_board: { Args: { p_board_id: string }; Returns: boolean };
+      is_moderator: { Args: Record<PropertyKey, never>; Returns: boolean };
+      moderate_post: {
+        Args: { p_post_id: string; p_status: Database['public']['Enums']['moderation_status']; p_reason?: string | null };
+        Returns: undefined;
+      };
+      moderate_comment: {
+        Args: { p_comment_id: string; p_status: Database['public']['Enums']['moderation_status'] };
+        Returns: undefined;
+      };
+      request_parent_consent: {
+        Args: Record<PropertyKey, never>;
+        Returns: Database['public']['Enums']['consent_status'];
+      };
+      feed_for_you: {
+        Args: { p_category?: Database['public']['Enums']['pin_category'] | null; p_limit?: number; p_offset?: number };
+        Returns: Database['public']['Tables']['posts']['Row'][];
+        SetofOptions: { from: '*'; to: 'posts'; isOneToOne: false; isSetofReturn: true };
+      };
+      search_posts: {
+        Args: { p_query: string; p_limit?: number; p_offset?: number };
+        Returns: Database['public']['Tables']['posts']['Row'][];
+        SetofOptions: { from: '*'; to: 'posts'; isOneToOne: false; isSetofReturn: true };
+      };
+      popular_tags: { Args: { p_limit?: number }; Returns: { tag: string; uses: number }[] };
     };
     Enums: {
       account_type: 'kid' | 'teen';
