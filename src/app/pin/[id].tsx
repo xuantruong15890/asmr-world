@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Banner, Body, Button, Card, Chip, Field, Heading, Loading, Row, Screen, Title } from '@/components/ui';
-import { REACTIONS, VIDEO_FRAME_ASPECT, VIDEO_FRAME_MAX_WIDTH } from '@/constants/interests';
+import { PinVideo, pinMediaStyle } from '@/components/PinVideo';
+import { REACTIONS } from '@/constants/interests';
 import { useAuth } from '@/lib/auth';
 import { friendlyError, withMedia, type Pin } from '@/lib/posts';
 import { fileReport, REPORT_REASONS, REPORT_THANKS } from '@/lib/safety';
@@ -18,16 +18,6 @@ const MESS_LABEL = ['', '🧽 Tidy', '💦 A bit messy', '🌊 Very messy'];
 const REACTION_EMOJI: Record<Enums<'reaction_kind'>, string> = { heart: '💖', sparkle: '✨', made_it: '🎉' };
 
 type CommentRow = Tables<'comments'> & { authorName?: string };
-
-function PinVideo({ uri }: { uri: string }) {
-  // Starts muted (spec), viewers can unmute with the controls.
-  const player = useVideoPlayer(uri, (p) => {
-    p.muted = true;
-    p.loop = true;
-    p.play();
-  });
-  return <VideoView player={player} style={styles.video} contentFit="cover" nativeControls />;
-}
 
 export default function PinDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -194,7 +184,7 @@ export default function PinDetailScreen() {
         {pin.videoUrl ? (
           <PinVideo uri={pin.videoUrl} />
         ) : pin.coverUrl ? (
-          <Image source={{ uri: pin.coverUrl }} style={styles.video} contentFit="cover" />
+          <Image source={{ uri: pin.coverUrl }} style={pinMediaStyle.frame} contentFit="cover" />
         ) : null}
 
         <Title>{pin.title}</Title>
@@ -352,16 +342,6 @@ export default function PinDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  video: {
-    // One frame size for every video: 3:4 portrait, filled edge to edge (no purple bars).
-    width: '100%',
-    maxWidth: VIDEO_FRAME_MAX_WIDTH,
-    alignSelf: 'center',
-    aspectRatio: VIDEO_FRAME_ASPECT,
-    borderRadius: theme.radii.card,
-    backgroundColor: theme.colors.plum,
-    overflow: 'hidden',
-  },
   amount: { color: theme.colors.plumSoft },
   step: { flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'flex-start' },
   stepNum: {

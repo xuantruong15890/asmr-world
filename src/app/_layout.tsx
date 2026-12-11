@@ -52,7 +52,8 @@ export default function RootLayout() {
 
 /**
  * Signed-out users (or users who have not finished sign-up) only see the
- * onboarding screens. Everyone else sees the app. With no internet the app
+ * onboarding screens, plus watch-only mode (published pins, no account).
+ * Everyone else sees the app. With no internet the app
  * shows the "No internet" screen (Premium members can open offline boards).
  */
 function RootNavigator({ onReady }: { onReady: () => void }) {
@@ -93,6 +94,9 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
       <Stack.Protected guard={!isOnboarded}>
         <Stack.Screen name="(onboarding)" />
       </Stack.Protected>
+      {/* Watch-only mode: no account. Members are sent to the full app. */}
+      <Stack.Screen name="watch/index" />
+      <Stack.Screen name="watch/[id]" options={{ headerShown: true, title: '' }} />
     </Stack>
   );
 }

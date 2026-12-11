@@ -463,6 +463,26 @@ export type Database = {
         Returns: Database['public']['Tables']['posts']['Row'][];
         SetofOptions: { from: '*'; to: 'posts'; isOneToOne: false; isSetofReturn: true };
       };
+      public_feed: {
+        Args: { p_category?: Database['public']['Enums']['pin_category'] | null; p_limit?: number; p_offset?: number };
+        Returns: {
+          id: string;
+          title: string;
+          description: string | null;
+          category: Database['public']['Enums']['pin_category'];
+          video_path: string | null;
+          cover_path: string | null;
+          video_seconds: number | null;
+          difficulty: Database['public']['Enums']['difficulty'];
+          time_minutes: number | null;
+          mess_level: number | null;
+          tags: string[];
+          created_at: string;
+          author_name: string | null;
+        }[];
+      };
+      public_pin: { Args: { p_post_id: string }; Returns: Json };
+      is_published_media: { Args: { p_name: string }; Returns: boolean };
       popular_tags: { Args: { p_limit?: number }; Returns: { tag: string; uses: number }[] };
       resolve_report: { Args: { p_report_id: string; p_action: 'remove' | 'keep' }; Returns: undefined };
       open_reports: {

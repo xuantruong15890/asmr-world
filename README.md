@@ -41,6 +41,7 @@ Other commands:
    4. [`supabase/migrations/20261214000000_guest_accounts.sql`](supabase/migrations/20261214000000_guest_accounts.sql)
    5. [`supabase/migrations/20261215000000_table_grants.sql`](supabase/migrations/20261215000000_table_grants.sql)
    6. [`supabase/migrations/20261216000000_publish_right_away.sql`](supabase/migrations/20261216000000_publish_right_away.sql)
+   7. [`supabase/migrations/20261217000000_watch_only.sql`](supabase/migrations/20261217000000_watch_only.sql) (watch-only mode: read-only public access to published pins, nothing else for signed-out visitors)
 
    (Developers can instead use the Supabase CLI: `npx supabase link` then `npx supabase db push`.)
 5. Turn on joining without an email: **Authentication → Sign In / Providers**, switch on

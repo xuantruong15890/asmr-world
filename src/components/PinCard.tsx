@@ -5,10 +5,14 @@ import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { VIDEO_FRAME_ASPECT } from '@/constants/interests';
-import type { Pin } from '@/lib/posts';
+import type { PublicPin } from '@/lib/posts';
+import type { Enums } from '@/types/database';
 import { theme } from '@/theme';
 
 const { colors, fonts, fontSizes, spacing, radii, borders } = theme;
+
+/** Anything a card can show: a full pin (signed in) or a public pin (watch-only mode). */
+export type CardPin = PublicPin & { status?: Enums<'moderation_status'> };
 
 const CATEGORY_COLOR: Record<string, string> = {
   slime: colors.lavender,
@@ -18,7 +22,7 @@ const CATEGORY_COLOR: Record<string, string> = {
 };
 
 /** Video pins all use one frame size; photo-only pins keep Pinterest-style variety (stable ratio from the id). */
-export function pinAspect(pin: Pin): number {
+export function pinAspect(pin: CardPin): number {
   if (pin.video_path) return VIDEO_FRAME_ASPECT;
   const ratios = [3 / 4, 4 / 5, 2 / 3, 1];
   const n = parseInt(pin.id.replace(/-/g, '').slice(-4), 16) || 0;
@@ -38,10 +42,21 @@ function FeedVideo({ uri, active }: { uri: string; active: boolean }) {
   return <VideoView player={player} style={styles.fill} contentFit="cover" nativeControls={false} />;
 }
 
-export function PinCard({ pin, active = false, showStatus = false }: { pin: Pin; active?: boolean; showStatus?: boolean }) {
+export function PinCard({
+  pin,
+  active = false,
+  showStatus = false,
+  watchOnly = false,
+}: {
+  pin: CardPin;
+  active?: boolean;
+  showStatus?: boolean;
+  /** Opens the no-account pin page instead of the full one. */
+  watchOnly?: boolean;
+}) {
   const aspect = pinAspect(pin);
   return (
-    <Link href={{ pathname: '/pin/[id]', params: { id: pin.id } }} asChild>
+    <Link href={{ pathname: watchOnly ? '/watch/[id]' : '/pin/[id]', params: { id: pin.id } }} asChild>
       <Pressable style={styles.card} accessibilityLabel={pin.title}>
         <View style={[styles.media, { aspectRatio: aspect }]}>
           {pin.videoUrl && (active || !pin.coverUrl) ? (
@@ -58,7 +73,7 @@ export function PinCard({ pin, active = false, showStatus = false }: { pin: Pin;
               <Text style={styles.playText}>▶ {pin.video_seconds ? `${pin.video_seconds}s` : ''}</Text>
             </View>
           ) : null}
-          {showStatus && pin.status !== 'approved' ? (
+          {showStatus && pin.status && pin.status !== 'approved' ? (
             <View style={[styles.status, { backgroundColor: pin.status === 'pending' ? colors.butter : colors.bubblegumSoft }]}>
               <Text style={styles.playText}>{pin.status === 'pending' ? '⏳ Being checked' : '✋ Not shown'}</Text>
             </View>

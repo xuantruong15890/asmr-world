@@ -29,13 +29,17 @@ export default function WelcomeScreen() {
         <Banner tone="warn">Setup needed: the app is not connected to Supabase yet (see README).</Banner>
       ) : null}
       <Button
-        label="I'm new here"
+        label="Join"
         onPress={() => {
           resetDraft();
           router.push('/about-you');
         }}
       />
-      <Button label="I have an account" variant="secondary" onPress={() => router.push('/sign-in')} />
+      <Button label="👀 Just watch" variant="secondary" onPress={() => router.push('/watch')} />
+      <Body center soft>
+        No account and nothing saved about you. For any age.
+      </Body>
+      <Button label="I have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
     </Screen>
   );
 }
