@@ -4,14 +4,16 @@ import { useState } from 'react';
 import { Banner, Body, Button, Field, ProgressDots, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { friendlyError } from '@/lib/posts';
+import { passcodeProblem } from '@/lib/passcode';
 import { isKidYear, looksLikeEmail, startAsGuest, updateDraft, useSignupDraft } from '@/lib/signup';
 
 /**
- * Sign-up step 3 of 3, kids 10-12 only: a grown-up's email. The law asks for
+ * Sign-up step 4 of 4, kids 10-12 only: a grown-up's email. The law asks for
  * a parent's OK, so this is the only email we ask for, and it is the
  * grown-up's, never the child's. No password: the account starts as a
  * guest account and the grown-up can save it later. Then "Ask a grown-up"
- * opens. 13+ never see this screen (they start right after step 2).
+ * opens. 13+ never see this screen (they start right after step 3, the
+ * passcode).
  */
 export default function GrownUpEmailScreen() {
   const { refresh } = useAuth();
@@ -24,6 +26,7 @@ export default function GrownUpEmailScreen() {
   // Opened directly (for example after a page reload on web): start at step 1.
   if (!draft.birthYear) return <Redirect href="/about-you" />;
   if (!isKidYear(draft.birthYear)) return <Redirect href="/interests" />;
+  if (passcodeProblem(draft.passcode)) return <Redirect href="/passcode" />;
 
   const valid = looksLikeEmail(email);
 
@@ -45,7 +48,7 @@ export default function GrownUpEmailScreen() {
 
   return (
     <Screen>
-      <ProgressDots step={3} total={3} />
+      <ProgressDots step={4} total={4} />
       <Title>Ask a grown-up to help</Title>
       <Body soft>
         Type your parent&apos;s or guardian&apos;s email. We&apos;ll ask them to say yes before you can post, comment or

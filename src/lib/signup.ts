@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 import { MIN_INTERESTS, SUGGESTED_INTERESTS } from '@/constants/interests';
 import { AVATAR_COLORS, AVATAR_STICKERS, NAME_WORDS_A, NAME_WORDS_B } from '@/constants/profile';
+import { passcodeProblem, savePasscode } from '@/lib/passcode';
 import { supabase } from '@/lib/supabase';
 import type { Enums } from '@/types/database';
 
@@ -15,6 +16,9 @@ export type SignupDraft = {
   birthYear: number | null;
   /** Kids 10-12 only: the grown-up's email (never sent as user metadata). */
   parentEmail: string;
+  /** The 6-digit secret passcode for signing back in. Kept only in memory,
+   *  never sent as user metadata (the server keeps only a bcrypt hash). */
+  passcode: string;
   displayName: string;
   avatar: { color: string; sticker: string };
   interests: string[];
@@ -30,6 +34,7 @@ export const randomAvatar = () => ({ color: pick(AVATAR_COLORS).value as string,
 const freshDraft = (): SignupDraft => ({
   birthYear: null,
   parentEmail: '',
+  passcode: '',
   displayName: randomName(),
   avatar: randomAvatar(),
   interests: [...SUGGESTED_INTERESTS],
@@ -90,7 +95,7 @@ const isDuplicateName = (e: { code?: string; message?: string }) =>
  * Creates the public profile if it does not exist yet. Safe to call twice.
  * If the made-up name is already taken, tries a new number automatically.
  */
-export async function saveProfile(userId: string, name: string, avatar: SignupDraft['avatar']) {
+export async function saveProfile(userId: string, name: string, avatar: SignupDraft['avatar']): Promise<void> {
   let displayName = name;
   for (let attempt = 0; attempt < 4; attempt++) {
     const { error } = await supabase
@@ -126,8 +131,25 @@ export async function saveInterests(userId: string, interests: string[], style: 
 export const looksLikeEmail = (email: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
 
 /**
- * Creates the account with no email or password (a Supabase guest account)
- * and saves everything picked on the sign-up screens.
+ * The guest account from an earlier try on this phone that stopped half-way
+ * (for example no internet while saving the passcode), if it was made with
+ * the same birth year. Reusing it means tapping again never makes a second
+ * account.
+ */
+async function unfinishedGuest(birthYear: number): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return null;
+  if (user.is_anonymous && user.user_metadata?.birth_year === birthYear) return user.id;
+  // Something else (or a different birth year): start clean.
+  await supabase.auth.signOut();
+  return null;
+}
+
+/**
+ * Creates the account with no email or password (a Supabase guest account),
+ * saves the secret passcode (so they can sign back in with profile name +
+ * passcode on any phone) and everything picked on the sign-up screens.
  *
  * Teens: the feed opens right after. Kids (10-12): the grown-up's email is
  * saved as the consent contact (server-only) and "Ask a grown-up" opens.
@@ -136,16 +158,23 @@ export async function startAsGuest(d: SignupDraft): Promise<{ isKid: boolean }> 
   if (!d.birthYear) throw new Error('Please pick your birth year first.');
   const isKid = isKidYear(d.birthYear);
   if (isKid && !looksLikeEmail(d.parentEmail)) throw new Error("Please type your grown-up's email.");
+  const problem = passcodeProblem(d.passcode);
+  if (problem) throw new Error(problem);
 
-  const { data, error } = await supabase.auth.signInAnonymously({
-    // The server reads birth_year to decide kid or teen (and refuses under 10).
-    options: { data: draftToMetadata(d) },
-  });
-  if (error) throw error;
-  const uid = data.user?.id;
+  let uid = await unfinishedGuest(d.birthYear);
+  if (!uid) {
+    const { data, error } = await supabase.auth.signInAnonymously({
+      // The server reads birth_year to decide kid or teen (and refuses under 10).
+      options: { data: draftToMetadata(d) },
+    });
+    if (error) throw error;
+    uid = data.user?.id ?? null;
+  }
   if (!uid) throw new Error('Could not start. Please try again.');
 
   await saveProfile(uid, d.displayName, d.avatar);
+  // Before anything else, so the app never opens without a passcode.
+  await savePasscode(d.passcode);
   if (isKid) {
     const { error: consentError } = await supabase.rpc('request_parent_consent', {
       p_parent_email: d.parentEmail.trim(),
