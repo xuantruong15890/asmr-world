@@ -55,12 +55,13 @@ Other commands:
 
 ### How joining works (no email)
 
-- Sign-up asks only for a birth year and interests (a safe name is made for you). The app then makes a
-  **guest account** (Supabase anonymous sign-in) and the feed opens. Kids 10-12 add one step: a grown-up's email,
-  used only to ask the grown-up for permission.
-- Guests can save their account on **Me → Save my account with a secret passcode**: pick 6 numbers, then sign in
-  on any phone with **I have an account → profile name + passcode**. Or save it with an email: type an email, tap
-  the link Supabase emails them, then pick a password. Until one of these is done the account lives only on that phone or browser, and signing out loses it.
+- Sign-up asks only for a birth year, interests and a 6-number **secret passcode** (typed twice; a safe name is
+  made for you). The app then makes a **guest account** (Supabase anonymous sign-in), saves the passcode (only a
+  bcrypt hash, on the server) and the feed opens. Kids 10-12 add one step: a grown-up's email, used only to ask the
+  grown-up for permission.
+- Everyone signs back in on any phone with **I have an account → profile name + passcode**. They can change it on
+  **Me → My secret passcode**. Accounts made before the passcode step can still add one there. Guests can also save
+  their account with an email: type an email, tap the link Supabase emails them, then pick a password.
 - Spam limits for guest accounts (saved accounts are not limited): 3 pins, 20 comments, 10 reports and 10 boards a
   day. Guest reports reach moderators but do not hide a pin automatically.
 - Supabase also limits new guest accounts to 30 an hour from one internet address (Authentication → Rate Limits).

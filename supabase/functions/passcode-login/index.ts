@@ -34,7 +34,10 @@ import { adminClient, callerId } from '../_shared/supabase.ts';
 
 export const PASSCODE_EMAIL_DOMAIN = 'passcode.tingles.invalid';
 const BCRYPT_COST = 10;
-const NO_MATCH = "That profile name and passcode don't match. Check them and try again.";
+// The same answer for every miss (unknown name, wrong passcode, or a name
+// with no passcode yet), so it never shows which names exist.
+const NO_MATCH =
+  'Check your name and passcode. Never set a passcode? Sign in on the phone where you joined and add one under Me.';
 // Compared against when the name is unknown, so the answer takes the same time.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-passcode', BCRYPT_COST);
 

@@ -2,15 +2,18 @@ import { Redirect, router } from 'expo-router';
 
 import { Banner, Body, Button, Mochi, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { hasPasscode } from '@/lib/passcode';
 import { resetDraft } from '@/lib/signup';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
 export default function WelcomeScreen() {
-  const { session, profile, isKid, settings } = useAuth();
+  const { session, profile, isKid, isGuest, settings } = useAuth();
 
   // Signed in but sign-up not finished: continue where they stopped.
   if (session && !profile) return <Redirect href="/about-you" />;
   if (session && profile) {
+    // New guest accounts must have a passcode (their only way back in).
+    if (isGuest && !hasPasscode(session.user)) return <Redirect href="/passcode" />;
     if (isKid && settings?.parent_consent === 'pending') return <Redirect href="/parent-consent" />;
     return <Redirect href="/interests" />;
   }
@@ -23,7 +26,7 @@ export default function WelcomeScreen() {
         Share and discover slime, squishy and ASMR recipes with step-by-step videos. ✨
       </Body>
       <Body center soft>
-        Joining takes 2 quick steps. No email needed!
+        Joining takes 3 quick steps. No email needed!
       </Body>
       {!isSupabaseConfigured ? (
         <Banner tone="warn">Setup needed: the app is not connected to Supabase yet (see README).</Banner>
