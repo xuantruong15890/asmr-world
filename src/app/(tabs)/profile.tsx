@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AccountCard } from '@/components/AccountCard';
+import { PasscodeCard } from '@/components/PasscodeCard';
 import { SaveAccountCard } from '@/components/SaveAccountCard';
 import { MasonryFeed } from '@/components/MasonryFeed';
 import { Banner, Body, Button, Card, Chip, Heading, Row } from '@/components/ui';
@@ -112,6 +113,7 @@ export default function ProfileScreen() {
               </Row>
             </Card>
 
+            <PasscodeCard />
             <SaveAccountCard />
             <AccountCard />
 

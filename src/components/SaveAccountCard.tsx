@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Banner, Body, Button, Card, Field, Heading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { friendlyError } from '@/lib/posts';
+import { isPasscodeOnly } from '@/lib/passcode';
 import { looksLikeEmail } from '@/lib/signup';
 import { supabase } from '@/lib/supabase';
 
@@ -14,14 +15,16 @@ import { supabase } from '@/lib/supabase';
  *  3. Pick a password → they can sign in on any phone or on the web.
  *
  * Kids are asked for their grown-up's email (never their own).
- * Shows nothing once the account is saved and has a password.
+ * Shows nothing once the account is saved and has a password, or when it
+ * is saved with a secret passcode only (PasscodeCard covers that).
  */
 export function SaveAccountCard() {
   const { session, isGuest, isKid, refresh } = useAuth();
   const user = session?.user;
   const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
   const waitingForLink = isGuest && !!user?.new_email;
-  const needsPassword = !isGuest && meta.started_as_guest === true && meta.has_password !== true;
+  const needsPassword =
+    !isGuest && !isPasscodeOnly(user) && meta.started_as_guest === true && meta.has_password !== true;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -91,11 +94,11 @@ export function SaveAccountCard() {
 
   return (
     <Card>
-      <Heading>💾 Save my account</Heading>
+      <Heading>💌 Or save it with an email</Heading>
       <Body soft>
         {isKid
-          ? "Right now your account lives only on this phone. Ask your grown-up to save it with their email, so you don't lose your pins and boards."
-          : "Right now your account lives only on this phone. Add your email so you don't lose your pins and boards if you change phones or sign out. Your email stays private."}
+          ? 'An email helps if you ever forget your passcode. Ask your grown-up to add their email.'
+          : 'An email helps if you ever forget your passcode. Your email stays private.'}
       </Body>
       {waitingForLink ? (
         <>

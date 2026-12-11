@@ -58,8 +58,9 @@ Other commands:
 - Sign-up asks only for a birth year and interests (a safe name is made for you). The app then makes a
   **guest account** (Supabase anonymous sign-in) and the feed opens. Kids 10-12 add one step: a grown-up's email,
   used only to ask the grown-up for permission.
-- Guests can save their account later on **Me → Save my account**: type an email, tap the link Supabase emails
-  them, then pick a password. Until then the account lives only on that phone or browser, and signing out loses it.
+- Guests can save their account on **Me → Save my account with a secret passcode**: pick 6 numbers, then sign in
+  on any phone with **I have an account → profile name + passcode**. Or save it with an email: type an email, tap
+  the link Supabase emails them, then pick a password. Until one of these is done the account lives only on that phone or browser, and signing out loses it.
 - Spam limits for guest accounts (saved accounts are not limited): 3 pins, 20 comments, 10 reports and 10 boards a
   day. Guest reports reach moderators but do not hide a pin automatically.
 - Supabase also limits new guest accounts to 30 an hour from one internet address (Authentication → Rate Limits).
@@ -80,12 +81,13 @@ Other commands:
 
 ## Server functions (parent email, account deletion, Premium)
 
-Three small server programs live in `supabase/functions`. They run on Supabase, never in the app, because they use secret keys.
+Four small server programs live in `supabase/functions`. They run on Supabase, never in the app, because they use secret keys.
 
 | Function | What it does |
 | --- | --- |
 | `parent-consent` | Emails the grown-up of a kid account a private link. The link opens the app's `/grown-up` page, where they say yes, not yet, or delete the account. |
 | `delete-account` | Deletes the signed-in user's account, pins, videos, comments and boards (Me → My account → Delete my account). |
+| `passcode-login` | Profile name + 6-digit secret passcode sign-in (no email). Stores only a bcrypt hash, counts wrong tries per name and per network address, and locks after too many. |
 | `verify-purchase` | Checks a Premium purchase with Apple or Google and adds 3 years of Premium. The app can never turn Premium on by itself. |
 
 Deploy them (developers, from the project folder):
@@ -96,6 +98,7 @@ npx supabase link
 npx supabase functions deploy parent-consent --no-verify-jwt
 npx supabase functions deploy delete-account --no-verify-jwt
 npx supabase functions deploy verify-purchase --no-verify-jwt
+npx supabase functions deploy passcode-login --no-verify-jwt
 ```
 
 (`--no-verify-jwt` is needed with the new publishable keys; each function checks the login itself.)
