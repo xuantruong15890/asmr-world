@@ -4,57 +4,38 @@ import { useState } from 'react';
 import { Banner, Body, Button, Field, ProgressDots, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { friendlyError } from '@/lib/posts';
-import { draftToMetadata, isKidYear, saveInterests, saveProfile, useSignupDraft } from '@/lib/signup';
-import { supabase } from '@/lib/supabase';
+import { isKidYear, looksLikeEmail, startAsGuest, updateDraft, useSignupDraft } from '@/lib/signup';
 
 /**
- * Sign-up step 3 of 3: just email + password. Everything picked on steps 1-2
- * is saved in the same tap, then the feed opens. Kids (10-12) use a grown-up's
- * email and go to "Ask a grown-up" first.
+ * Sign-up step 3 of 3, kids 10-12 only: a grown-up's email. The law asks for
+ * a parent's OK, so this is the only email we ask for, and it is the
+ * grown-up's, never the child's. No password: the account starts as a
+ * guest account and the grown-up can save it later. Then "Ask a grown-up"
+ * opens. 13+ never see this screen (they start right after step 2).
  */
-export default function AccountScreen() {
+export default function GrownUpEmailScreen() {
   const { refresh } = useAuth();
   const draft = useSignupDraft();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(draft.parentEmail);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [checkEmail, setCheckEmail] = useState(false);
 
   // Opened directly (for example after a page reload on web): start at step 1.
   if (!draft.birthYear) return <Redirect href="/about-you" />;
-  const isKid = isKidYear(draft.birthYear);
+  if (!isKidYear(draft.birthYear)) return <Redirect href="/interests" />;
 
-  const valid = /\S+@\S+\.\S+/.test(email) && password.length >= 8;
+  const valid = looksLikeEmail(email);
 
-  const signUp = async () => {
+  const start = async () => {
     setBusy(true);
     setError(null);
     try {
-      const { data, error: err } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        // The server reads birth_year to decide kid or teen (and refuses under 10).
-        // The rest lets us finish the profile later if email confirmation is on.
-        options: { data: draftToMetadata(draft) },
-      });
-      if (err) throw err;
-      if (!data.session || !data.user) {
-        // Email confirmation is on in Supabase: they must tap the link first.
-        setCheckEmail(true);
-        return;
-      }
-      const uid = data.user.id;
-      await saveProfile(uid, draft.displayName, draft.avatar);
-      if (isKid) {
-        // Interests are saved after "Ask a grown-up" (automatically).
-        await refresh();
-        router.replace('/parent-consent');
-        return;
-      }
-      await saveInterests(uid, draft.interests, draft.watchingStyle);
-      await refresh(); // the feed opens automatically now
+      const parentEmail = email.trim();
+      updateDraft({ parentEmail });
+      await startAsGuest({ ...draft, parentEmail });
+      await refresh();
+      router.replace('/parent-consent');
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -62,50 +43,27 @@ export default function AccountScreen() {
     }
   };
 
-  if (checkEmail) {
-    return (
-      <Screen>
-        <Title>Check your email 💌</Title>
-        <Body>
-          We sent a link to {email}. Tap it, then come back and sign in. Your name and picks are saved.
-          {isKid ? ' Ask your grown-up to help!' : ''}
-        </Body>
-        <Button label="Go to sign in" onPress={() => router.replace('/sign-in')} />
-      </Screen>
-    );
-  }
-
   return (
     <Screen>
       <ProgressDots step={3} total={3} />
-      <Title>{isKid ? 'Ask a grown-up to help' : 'Last step! Save your account'}</Title>
+      <Title>Ask a grown-up to help</Title>
       <Body soft>
-        {isKid
-          ? "Use your parent's or guardian's email. We'll ask them to say yes before you can post, comment or save. You can watch right away."
-          : 'Your email stays private. Nobody else can see it.'}
+        Type your parent&apos;s or guardian&apos;s email. We&apos;ll ask them to say yes before you can post, comment or
+        save. You can watch right away!
       </Body>
       <Field
-        label={isKid ? "Grown-up's email" : 'Email'}
+        label="Grown-up's email"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
         placeholder="name@example.com"
-        returnKeyType="next"
-      />
-      <Field
-        label="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoComplete="new-password"
-        hint="At least 8 characters."
         returnKeyType="done"
-        onSubmitEditing={() => valid && !busy && signUp()}
+        onSubmitEditing={() => valid && !busy && start()}
       />
       {error ? <Banner tone="error">{error}</Banner> : null}
-      <Button label={isKid ? 'Create account' : 'Create account & start ✨'} onPress={signUp} disabled={!valid} loading={busy} />
+      <Button label="Start ✨" onPress={start} disabled={!valid} loading={busy} />
     </Screen>
   );
 }

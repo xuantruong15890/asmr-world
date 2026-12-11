@@ -83,6 +83,10 @@ export function friendlyError(e: unknown): string {
   if (/ages 10 and up/i.test(msg)) return 'Tingles is for ages 10 and up.';
   if (/Invalid login credentials/i.test(msg)) return 'Email or password is not right.';
   if (/already registered/i.test(msg)) return 'This email already has an account. Try signing in.';
+  if (/Anonymous sign-ins are disabled/i.test(msg))
+    return 'Starting without an email is switched off right now. Please try again later.';
+  if (/rate limit|too many requests/i.test(msg)) return 'Lots of people are joining right now. Please try again in a few minutes.';
+  if (/already been registered|email_exists/i.test(msg)) return 'This email already has an account. Sign out and sign in with it instead.';
   if (/Email not confirmed/i.test(msg)) return 'Please open the email we sent and tap the link first.';
   return msg || 'Something went wrong. Please try again.';
 }

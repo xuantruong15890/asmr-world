@@ -23,7 +23,7 @@ export default function WelcomeScreen() {
         Share and discover slime, squishy and ASMR recipes with step-by-step videos. ✨
       </Body>
       <Body center soft>
-        Joining takes 3 quick steps.
+        Joining takes 2 quick steps. No email needed!
       </Body>
       {!isSupabaseConfigured ? (
         <Banner tone="warn">Setup needed: the app is not connected to Supabase yet (see README).</Banner>

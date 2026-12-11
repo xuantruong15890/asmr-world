@@ -4,16 +4,19 @@ import { useCallback, useRef, useState } from 'react';
 import { Banner, Body, Button, Card, Mochi, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { callFunction } from '@/lib/functions';
+import { useSignupDraft } from '@/lib/signup';
 import { supabase } from '@/lib/supabase';
 
 /**
- * Kid accounts (10-12). The email used at sign-up belongs to a grown-up and is
- * saved as the consent contact. We email them a link (parent-consent Edge
+ * Kid accounts (10-12). The grown-up's email typed at sign-up is saved
+ * (server-only) as the consent contact. We email them a link (parent-consent Edge
  * Function). Until the grown-up says yes, the kid can look around but cannot
  * post, comment, react or save.
  */
 export default function ParentConsentScreen() {
   const { session, settings, refresh } = useAuth();
+  const draft = useSignupDraft();
+  const grownUpEmail = draft.parentEmail || session?.user.email;
   const [message, setMessage] = useState<{ tone: 'info' | 'error'; text: string } | null>(null);
   const [sending, setSending] = useState(false);
 
@@ -52,7 +55,13 @@ export default function ParentConsentScreen() {
       <Title center>Ask a grown-up</Title>
       <Card>
         <Body>
-          We&apos;ll ask the grown-up at <Body>{session?.user.email ?? 'your email'}</Body> to say yes.
+          {grownUpEmail ? (
+            <>
+              We&apos;ll ask the grown-up at <Body>{grownUpEmail}</Body> to say yes.
+            </>
+          ) : (
+            'We emailed your grown-up to ask them to say yes.'
+          )}
         </Body>
         <Body soft>
           While you wait you can watch and explore. Posting, comments, reactions and saving unlock once they approve.

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AccountCard } from '@/components/AccountCard';
+import { SaveAccountCard } from '@/components/SaveAccountCard';
 import { MasonryFeed } from '@/components/MasonryFeed';
 import { Banner, Body, Button, Card, Chip, Heading, Row } from '@/components/ui';
 import { INTERESTS } from '@/constants/interests';
@@ -22,7 +23,9 @@ const CONSENT_TEXT: Record<Enums<'consent_status'>, string> = {
 };
 
 export default function ProfileScreen() {
-  const { userId, profile, settings, isKid, isPremium, isModerator, interestSlugs, refresh, signOut } = useAuth();
+  const { userId, profile, settings, isKid, isGuest, isPremium, isModerator, interestSlugs, refresh, signOut } = useAuth();
+  // Guests have no email, so signing out loses the account: ask first.
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [pins, setPins] = useState<Pin[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -109,6 +112,7 @@ export default function ProfileScreen() {
               </Row>
             </Card>
 
+            <SaveAccountCard />
             <AccountCard />
 
             {isModerator ? <Button label="🛡️ Safety check queue" variant="secondary" onPress={() => router.push('/moderation')} /> : null}
@@ -120,7 +124,18 @@ export default function ProfileScreen() {
         empty={<Body soft>You haven&apos;t posted yet. Tap Create to share your first recipe!</Body>}
       />
       <View style={styles.footer}>
-        <Button label="Sign out" variant="ghost" onPress={signOut} />
+        {confirmSignOut ? (
+          <>
+            <Banner tone="warn">
+              Your account is not saved yet. If you sign out now, your pins and boards are gone for good. Save it first
+              (above).
+            </Banner>
+            <Button label="Sign out anyway" variant="danger" onPress={signOut} />
+            <Button label="Stay signed in" variant="secondary" onPress={() => setConfirmSignOut(false)} />
+          </>
+        ) : (
+          <Button label="Sign out" variant="ghost" onPress={() => (isGuest ? setConfirmSignOut(true) : signOut())} />
+        )}
       </View>
     </SafeAreaView>
   );

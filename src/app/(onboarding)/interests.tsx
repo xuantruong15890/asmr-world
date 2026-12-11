@@ -6,11 +6,13 @@ import { Banner, Body, Button, Chip, Heading, Mochi, ProgressDots, Row, Screen, 
 import { INTERESTS, MIN_INTERESTS } from '@/constants/interests';
 import { useAuth } from '@/lib/auth';
 import { friendlyError } from '@/lib/posts';
-import { draftFromUser, saveInterests, updateDraft, useSignupDraft } from '@/lib/signup';
+import { draftFromUser, isKidYear, saveInterests, startAsGuest, updateDraft, useSignupDraft } from '@/lib/signup';
 import { theme } from '@/theme';
 
 /**
- * Sign-up step 2 of 3: big tiles, 3 already ticked, so "Next" works straight away.
+ * Sign-up last step (2 of 2) for 13+: big tiles, 3 already ticked. Tapping
+ * "Start" makes a guest account (no email, no password) and opens the feed.
+ * Kids 10-12 go on to step 3 (a grown-up's email) instead.
  *
  * When the person is already signed in (kids coming back from "Ask a grown-up",
  * or anyone who confirmed their email first) the picks made before the account
@@ -32,6 +34,9 @@ export default function InterestsScreen() {
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // True while the guest account is being made here (stops the auto-save below).
+  const [creating, setCreating] = useState(false);
+  const isKid = !!draft.birthYear && isKidYear(draft.birthYear);
 
   const finish = async (slugs: string[]) => {
     if (!userId) return;
@@ -50,7 +55,7 @@ export default function InterestsScreen() {
   const autoTried = useRef(false);
   // Only when this screen is the one showing (it can stay mounted behind "account").
   const focused = useIsFocused();
-  const autoSave = focused && signedIn && (saved.interests?.length ?? 0) >= MIN_INTERESTS;
+  const autoSave = focused && !creating && signedIn && (saved.interests?.length ?? 0) >= MIN_INTERESTS;
   useEffect(() => {
     if (autoSave && !autoTried.current) {
       autoTried.current = true;
@@ -68,7 +73,25 @@ export default function InterestsScreen() {
       return;
     }
     updateDraft({ interests: picked, watchingStyle: style });
-    router.push('/account');
+    if (isKid) {
+      router.push('/account');
+      return;
+    }
+    startNow();
+  };
+
+  // 13+: no email needed. Make a guest account and open the feed.
+  const startNow = async () => {
+    setCreating(true);
+    setBusy(true);
+    setError(null);
+    try {
+      await startAsGuest({ ...draft, interests: picked, watchingStyle: style });
+      await refresh(); // the feed opens automatically now
+    } catch (e) {
+      setError(friendlyError(e));
+      setBusy(false);
+    }
   };
 
   if (autoSave && busy && !error) {
@@ -84,7 +107,7 @@ export default function InterestsScreen() {
 
   return (
     <Screen>
-      {!signedIn ? <ProgressDots step={2} total={3} /> : null}
+      {!signedIn || creating ? <ProgressDots step={2} total={isKid ? 3 : 2} /> : null}
       <Title>What do you love?</Title>
       <Body soft>We picked 3 to start. Tap to change, or just tap Next.</Body>
       <View style={styles.grid}>
@@ -111,7 +134,7 @@ export default function InterestsScreen() {
       </Row>
       {error ? <Banner tone="error">{error}</Banner> : null}
       <Button
-        label={short > 0 ? `Pick ${short} more` : signedIn ? "Let's go! ✨" : 'Next'}
+        label={short > 0 ? `Pick ${short} more` : signedIn || !isKid ? "Let's go! ✨" : 'Next'}
         onPress={next}
         disabled={short > 0}
         loading={busy}

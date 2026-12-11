@@ -21,7 +21,7 @@ const yearsIn = (decade: number) =>
   Array.from({ length: 10 }, (_, i) => decade + 9 - i).filter((y) => y <= NEWEST && y >= OLDEST);
 
 /**
- * Sign-up step 1 of 3: birth year (age gate) + a ready-made safe name.
+ * Sign-up step 1 (of 2, or 3 for kids): birth year (age gate) + a ready-made safe name.
  * The name is already filled in, so most people only tap their year and Next.
  *
  * Also used, without the year, by someone who made an account with the old
@@ -84,7 +84,7 @@ export default function AboutYouScreen() {
 
   return (
     <Screen>
-      {!finishing ? <ProgressDots step={1} total={3} /> : null}
+      {!finishing ? <ProgressDots step={1} total={year && !isKidYear(year) ? 2 : 3} /> : null}
 
       {!finishing ? (
         <>

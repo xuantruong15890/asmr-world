@@ -17,6 +17,8 @@ type AuthState = {
   /** Kid accounts wait for a parent; teens can always post, comment and save. */
   canParticipate: boolean;
   isKid: boolean;
+  /** Joined without an email (guest account). Can save it later on the Me page. */
+  isGuest: boolean;
   /** Premium is active (paid once, lasts 3 years). */
   isPremium: boolean;
   /** Finished sign-up: has a profile name and 3+ interests. */
@@ -53,8 +55,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.rpc('is_moderator'),
     ]);
     let prof = p.data ?? null;
-    // Signed up but had to confirm the email first: finish the profile from
-    // the name and sticker they picked during sign-up (saved with the account).
+    // Account exists but the profile was not saved (app closed mid-way, or the
+    // old email-confirm sign-up): finish it from the name and sticker they
+    // picked during sign-up (saved with the account).
     const picked = draftFromUser(s.user);
     if (!prof && !p.error && picked.displayName && picked.avatar) {
       try {
@@ -113,6 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       interestSlugs,
       isModerator,
       isKid,
+      isGuest: session?.user.is_anonymous === true,
       canParticipate: !!settings && (!isKid || settings.parent_consent === 'approved'),
       isPremium,
       isOnboarded: !!session && !!profile && interestSlugs.length >= 3,

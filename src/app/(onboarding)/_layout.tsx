@@ -7,10 +7,11 @@ export const unstable_settings = {
 };
 
 /**
- * Sign-up flow, 3 steps: about you (birth year + ready-made name) → interests
- * (3 already ticked) → account (email + password), then the feed opens.
- * Kids 10-12 see "Ask a grown-up" before the feed. Signing in skips straight
- * to whatever is unfinished.
+ * Sign-up flow, no email: about you (birth year + ready-made name) →
+ * interests (3 already ticked), then a guest account is made and the feed
+ * opens. Kids 10-12 add one step, a grown-up's email (account screen), and
+ * see "Ask a grown-up" before the feed. Accounts can be saved with an email
+ * later on the Me page. Signing in skips straight to whatever is unfinished.
  */
 export default function OnboardingLayout() {
   return (
