@@ -75,7 +75,7 @@ export default function HomeScreen() {
         onEndReached={() => hasMore.current && !busy.current && load(tab, pins.length)}
         header={
           <View style={styles.header}>
-            <Text style={styles.logo}>ASMR World</Text>
+            <Text style={styles.logo}>Tingles</Text>
             <Text style={styles.hello}>Hi @{profile?.display_name} ( ˘ ³˘)♥</Text>
             {isKid && !canParticipate ? (
               <Banner tone="warn">Waiting for your grown-up to say yes. You can watch and explore meanwhile!</Banner>

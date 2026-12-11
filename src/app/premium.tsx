@@ -17,7 +17,7 @@ export default function PremiumScreen() {
   return (
     <Screen edges={['bottom']}>
       <Text style={{ fontSize: 56, textAlign: 'center' }}>👑</Text>
-      <Title center>ASMR World Premium</Title>
+      <Title center>Tingles Premium</Title>
 
       {isPremium ? (
         <Banner tone="ok">
@@ -30,7 +30,7 @@ export default function PremiumScreen() {
         <Heading>What you get</Heading>
         <Body>📥 Save boards to your phone and watch them without internet</Body>
         <Body>✈️ Perfect for car trips and places with no Wi-Fi</Body>
-        <Body>💖 Everything else in ASMR World stays free</Body>
+        <Body>💖 Everything else in Tingles stays free</Body>
       </Card>
 
       <Card>

@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { draftFromUser, saveProfile } from '@/lib/signup';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/types/database';
 
@@ -51,7 +52,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.from('profile_interests').select('interest_slug').eq('profile_id', uid),
       supabase.rpc('is_moderator'),
     ]);
-    setProfile(p.data ?? null);
+    let prof = p.data ?? null;
+    // Signed up but had to confirm the email first: finish the profile from
+    // the name and sticker they picked during sign-up (saved with the account).
+    const picked = draftFromUser(s.user);
+    if (!prof && !p.error && picked.displayName && picked.avatar) {
+      try {
+        await saveProfile(uid, picked.displayName, picked.avatar);
+        const again = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle();
+        prof = again.data ?? null;
+      } catch {
+        // Leave it: the welcome screen sends them to pick a name instead.
+      }
+    }
+    setProfile(prof);
     setSettings(st.data ?? null);
     setInterestSlugs((i.data ?? []).map((r) => r.interest_slug));
     setIsModerator(m.data === true);

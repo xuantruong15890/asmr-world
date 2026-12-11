@@ -7,8 +7,10 @@ export const unstable_settings = {
 };
 
 /**
- * Sign-up flow: welcome → age gate → account → profile name → (kids: ask a
- * grown-up) → interests. Signing in skips straight to whatever is unfinished.
+ * Sign-up flow, 3 steps: about you (birth year + ready-made name) → interests
+ * (3 already ticked) → account (email + password), then the feed opens.
+ * Kids 10-12 see "Ask a grown-up" before the feed. Signing in skips straight
+ * to whatever is unfinished.
  */
 export default function OnboardingLayout() {
   return (
@@ -22,12 +24,11 @@ export default function OnboardingLayout() {
         headerBackButtonDisplayMode: 'minimal',
       }}>
       <Stack.Screen name="welcome" options={{ headerShown: false }} />
-      <Stack.Screen name="age-gate" options={{ title: 'Welcome' }} />
-      <Stack.Screen name="account" options={{ title: 'Make your account' }} />
+      <Stack.Screen name="about-you" options={{ title: 'Join Tingles' }} />
+      <Stack.Screen name="interests" options={{ title: 'Join Tingles' }} />
+      <Stack.Screen name="account" options={{ title: 'Join Tingles' }} />
       <Stack.Screen name="sign-in" options={{ title: 'Sign in' }} />
-      <Stack.Screen name="profile-name" options={{ title: 'Your name', headerBackVisible: false }} />
       <Stack.Screen name="parent-consent" options={{ title: 'Ask a grown-up', headerBackVisible: false }} />
-      <Stack.Screen name="interests" options={{ title: 'What do you love?' }} />
     </Stack>
   );
 }

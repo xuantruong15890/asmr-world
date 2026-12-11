@@ -17,7 +17,7 @@ export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey);
 
 if (!isSupabaseConfigured) {
   console.warn(
-    '[ASMR World] Supabase is not configured. Copy .env.example to .env and fill in ' +
+    '[Tingles] Supabase is not configured. Copy .env.example to .env and fill in ' +
       'EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, then restart Expo.'
   );
 }
