@@ -17,8 +17,21 @@ export const INTERESTS = [
 
 export const MIN_INTERESTS = 3;
 
-/** Feed tabs on Home (spec: "Home feed"). */
-export const FEED_TABS = ['For You', 'Slime', 'Squishy', 'ASMR', 'Following'] as const;
+/** Feed tabs on Home (spec: "Home feed"). "Following" comes later, once follows exist. */
+export const FEED_TABS = [
+  { label: 'For You', category: null },
+  { label: 'Slime', category: 'slime' },
+  { label: 'Squishy', category: 'squishy' },
+  { label: 'ASMR', category: 'asmr' },
+] as const;
+
+/** Pin categories a creator can pick. */
+export const CATEGORIES = [
+  { value: 'slime', label: 'Slime' },
+  { value: 'squishy', label: 'Squishy' },
+  { value: 'asmr', label: 'ASMR' },
+  { value: 'other', label: 'Other craft' },
+] as const;
 
 /** Fixed cute reactions (spec: "Reactions"). */
 export const REACTIONS = [

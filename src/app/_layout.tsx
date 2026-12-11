@@ -3,11 +3,18 @@ import { Nunito_400Regular, Nunito_700Bold, useFonts } from '@expo-google-fonts/
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useNetworkState } from 'expo-network';
 import { useEffect } from 'react';
+
+import { OfflineScreen } from '@/components/OfflineScreen';
+import { AuthProvider, useAuth } from '@/lib/auth';
 
 import { theme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+const hideSplash = () => {
+  SplashScreen.hideAsync();
+};
 
 const navigationTheme = {
   ...DefaultTheme,
@@ -29,12 +36,6 @@ export default function RootLayout() {
     Nunito_700Bold,
   });
 
-  useEffect(() => {
-    if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded, fontError]);
-
   if (!fontsLoaded && !fontError) {
     return null;
   }
@@ -42,16 +43,54 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: theme.colors.cream },
-        }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="(onboarding)" />
-        <Stack.Screen name="pin/[id]" options={{ presentation: 'card' }} />
-        <Stack.Screen name="no-connection" options={{ presentation: 'modal' }} />
-      </Stack>
+      <AuthProvider>
+        <RootNavigator onReady={hideSplash} />
+      </AuthProvider>
     </ThemeProvider>
+  );
+}
+
+/**
+ * Signed-out users (or users who have not finished sign-up) only see the
+ * onboarding screens. Everyone else sees the app. With no internet the app
+ * shows the "No internet" screen (Premium members can open offline boards).
+ */
+function RootNavigator({ onReady }: { onReady: () => void }) {
+  const { loading, isOnboarded, isModerator } = useAuth();
+  const network = useNetworkState();
+
+  useEffect(() => {
+    if (!loading) onReady();
+  }, [loading, onReady]);
+
+  if (loading) return null;
+
+  if (network.isInternetReachable === false) {
+    return <OfflineScreen />;
+  }
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: theme.colors.cream },
+        headerTintColor: theme.colors.plum,
+        headerTitleStyle: { fontFamily: theme.fonts.heading },
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: theme.colors.cream },
+      }}>
+      <Stack.Protected guard={isOnboarded}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="pin/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="board/[id]" options={{ headerShown: true, title: 'Board' }} />
+        <Stack.Screen name="premium" options={{ presentation: 'modal', headerShown: true, title: 'Premium' }} />
+        <Stack.Protected guard={isModerator}>
+          <Stack.Screen name="moderation" options={{ headerShown: true, title: 'Safety check' }} />
+        </Stack.Protected>
+      </Stack.Protected>
+      <Stack.Protected guard={!isOnboarded}>
+        <Stack.Screen name="(onboarding)" />
+      </Stack.Protected>
+    </Stack>
   );
 }
